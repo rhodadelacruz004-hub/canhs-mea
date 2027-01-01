@@ -425,6 +425,11 @@ button.cell:hover{outline:2px solid var(--blue);outline-offset:-2px}
 .upchosen{padding:12px 18px;border-bottom:1px solid var(--rule);font-size:14.5px;background:#F7F9FC}
 .uptabs{margin:0}
 
+.upready{padding:30px 22px;text-align:center}
+.upready .big{font-family:var(--serif);font-size:21px}
+.upready p{margin:6px 0 0;color:var(--ink-soft)}
+.upready strong{color:var(--ink)}
+.upchosen-tip{color:var(--ink-faint);font-size:13.4px;margin-left:8px}
 .upbar .fstep-note{margin-top:-4px}
 .upwiz .panel-body > .upstep-wide:first-child{border-top:0;margin-top:0;padding-top:0}
 /* four columns — subjects four to a line — on every screen wide enough
@@ -3145,7 +3150,7 @@ function pickAreaClash(obj, pick) {
 }
 function clashText(fileName, area, pick) {
   return fileName + ' \u2014 this file is for ' + areaLabel(area) + ', so it was not uploaded under ' + areaLabel(pick.area) +
-    '. To upload it, choose ' + areaLabel(area) + ' in step 4.';
+    '. To upload it, choose ' + areaLabel(area) + ' in the Learning Area box.';
 }
 /* A file for a different grade level from the one chosen in step 4 is
    not filed either; several grade levels can be ticked at once. */
@@ -3158,7 +3163,7 @@ function pickClash(obj, pick, fileName) {
   if (a) return clashText(fileName, a, pick);
   if (pick && pick.grades && obj.grade && !pick.grades.includes(+obj.grade))
     return fileName + ' \u2014 this file is for Grade ' + obj.grade + ', so it was not uploaded under ' + gradeListText(pick.grades) +
-      '. To upload it, tick Grade ' + obj.grade + ' in step 5.';
+      '. To upload it, tick Grade ' + obj.grade + ' in the Grade Level box.';
   return '';
 }
 
@@ -4009,6 +4014,10 @@ function head(title, lede, right) {
       '<div class="filts">' + filterBoxes(FILTER_KEYS) + '</div>' +
       (right || '') + '<div class="spacer"></div>' + headerToolsHTML() + '</div>';
   }
+  const boxes = /went wrong/.test(title) ? null : { upload: uploadBoxes, savedZip: () => savedBoxes('exam'), savedTos: () => savedBoxes('tos'), reports: reportBoxes }[VIEW];
+  if (boxes) {
+    return '<div class="topbar has-filts"><h2 class="fh">' + esc(title) + '</h2><div class="filts">' + boxes() + '</div>' + headerToolsHTML() + '</div>';
+  }
   return '<div class="topbar"><h2' + (lede ? ' title="' + esc(lede) + '"' : '') + '>' + esc(title) + '</h2>' +
     (right || '') + '<div class="spacer"></div>' +
     headerToolsHTML() + '</div>';
@@ -4641,15 +4650,15 @@ const UP_UI = { sy: '', term: '', exam: '', area: '', grades: [], teachers: 0, p
    tick box on every row. Files can be removed one at a time, as a batch
    of ticked rows, or as everything the filter shows. */
 const SF = {
-  exam: { sy: 'all', term: 'all', exam: 'all', area: 'all', grade: 'all', q: '', ticked: new Set() },
-  tos:  { sy: 'all', term: 'all', exam: 'all', area: 'all', grade: 'all', q: '', ticked: new Set() }
+  exam: { sy: [], term: [], exam: [], area: [], grade: [], q: '', ticked: new Set() },
+  tos:  { sy: [], term: [], exam: [], area: [], grade: [], q: '', ticked: new Set() }
 };
 function sfList(kind) {
   const f = SF[kind], q = f.q.trim().toLowerCase();
   return (kind === 'exam' ? DB.exams : DB.toses).filter(x =>
-    (f.sy === 'all' || x.sy === f.sy) && (f.term === 'all' || +x.term === +f.term) &&
-    (f.exam === 'all' || x.examType === f.exam) && (f.area === 'all' || x.area === f.area) &&
-    (f.grade === 'all' || +x.grade === +f.grade) &&
+    (!f.sy.length || f.sy.includes(x.sy)) && (!f.term.length || f.term.includes(+x.term)) &&
+    (!f.exam.length || f.exam.includes(x.examType)) && (!f.area.length || f.area.includes(x.area)) &&
+    (!f.grade.length || f.grade.includes(+x.grade)) &&
     (!q || [x.fileName, x.quizName, x.subject, x.teacher, x.area].some(v => v && String(v).toLowerCase().includes(q))));
 }
 function sfTick(kind, id) {
@@ -4662,20 +4671,11 @@ function sfPrune(kind) {
   [...SF[kind].ticked].forEach(id => { if (!shown.has(id)) SF[kind].ticked.delete(id); });
 }
 function sfBar(kind, rows) {
-  const f = SF[kind], src = kind === 'exam' ? DB.exams : DB.toses;
-  const areas = [...new Set(src.map(x => x.area))].sort();
-  const grades = [...new Set(src.map(x => +x.grade).filter(Boolean))].sort((a, b) => a - b);
-  const opt = (v, t, cur) => '<option value="' + esc(String(v)) + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + esc(t) + '</option>';
-  const sel = (k, lbl, html) => '<label class="sfl">' + lbl + '<select data-sff="' + kind + '|' + k + '">' + html + '</select></label>';
+  const f = SF[kind];
   const nt = f.ticked.size, noun = kind === 'exam' ? 'result' : 'TOS sheet';
   const pl = n => n + ' ' + noun + (n === 1 ? '' : 's');
-  const filtered = ['sy', 'term', 'exam', 'area', 'grade'].some(k => f[k] !== 'all') || f.q.trim();
+  const filtered = ['sy', 'term', 'exam', 'area', 'grade'].some(k => f[k].length) || f.q.trim();
   return '<div class="panel"><div class="panel-body sfbar">' +
-    sel('sy', 'School year', opt('all', 'All', f.sy) + SCHOOL_YEARS.map(y => opt(y, y, f.sy)).join('')) +
-    sel('term', 'Term', opt('all', 'All', f.term) + TERMS.map(x => opt(x, 'Term ' + x, f.term)).join('')) +
-    sel('exam', 'Assessment', opt('all', 'All', f.exam) + EXAM_TYPES.map(x => opt(x.id, x.label, f.exam)).join('')) +
-    sel('area', 'Learning area', opt('all', 'All', f.area) + areas.map(a => opt(a, areaLabel(a), f.area)).join('')) +
-    sel('grade', 'Grade', opt('all', 'All', f.grade) + grades.map(g => opt(g, 'Grade ' + g, f.grade)).join('')) +
     '<label class="sfl">Search<input type="search" data-sfq="' + kind + '" value="' + esc(f.q) + '" placeholder="File or subject name"></label>' +
     (filtered ? '<button class="btn sm ghost" data-sfclear="' + kind + '">Clear filter</button>' : '') +
     '<span class="spacer"></span>' +
@@ -4812,17 +4812,6 @@ function upAreaOptions() {
   }
   return LEARNING_AREAS;
 }
-function upStepSelect(n, id, label, value, opts, enabled, placeholder) {
-  const done = enabled && value !== '' && value !== 0;
-  return '<div class="upstep' + (done ? ' done' : '') + (enabled ? '' : ' locked') + '">' +
-    '<div class="upstep-head"><span class="n" aria-hidden="true">' + n + '</span>' +
-    '<label for="' + id + '"><span class="sr">Step ' + n + ': </span>' + esc(label) + '</label></div>' +
-    '<select id="' + id + '"' + (enabled ? '' : ' disabled') + '>' +
-    '<option value="">' + esc(placeholder) + '</option>' +
-    opts.map(o => '<option value="' + esc(o.v) + '"' + (String(o.v) === String(value) ? ' selected' : '') + '>' +
-      esc(o.t) + '</option>').join('') +
-    '</select></div>';
-}
 function upFileLine(kind, main, sub) {
   const mark = { ok: '✓', wr: '!', mute: '·' }[kind];
   return '<li><span class="' + kind + '" aria-hidden="true">' + mark + '</span>' +
@@ -4897,46 +4886,6 @@ function upTeacherCard(k, p) {
   }
   return h + '</div></div></div>';
 }
-function upTeachersStep(p) {
-  if (p && p.grades.length > 1) {
-    return '<div class="upstep upstep-wide done">' +
-      '<div class="upstep-head"><span class="n" aria-hidden="true">6</span>' +
-      '<span class="t"><span class="sr">Step 6: </span>Number of teachers</span></div>' +
-      '<div class="seg"><button type="button" class="on" disabled aria-pressed="true">1 teacher</button></div>' +
-      '<div class="hint">Uploading all grade levels at once files everything under one teacher. ' +
-      'If a grade level\u2019s sections are split between 2 or 3 teachers, each with their own test and TOS, choose that grade level in step 4 instead.</div></div>';
-  }
-  const enabled = !!p, n = enabled ? UP_UI.teachers : 0;
-  const onFile = enabled ? upTeachersOnFile(p) : 0;
-  let h = '<div class="upstep upstep-wide' + (n ? ' done' : '') + (enabled ? '' : ' locked') + '">' +
-    '<div class="upstep-head"><span class="n" aria-hidden="true">6</span>' +
-    '<span class="t" id="upTeachersLbl"><span class="sr">Step 6: </span>Number of teachers</span></div>' +
-    '<div class="seg" id="upTeachers" role="group" aria-labelledby="upTeachersLbl">' +
-    [1, 2, 3].map(k => '<button type="button" data-n="' + k + '"' + (enabled ? '' : ' disabled') +
-      ' aria-pressed="' + (n === k) + '" class="' + (n === k ? 'on' : '') + '">' + k + (k === 1 ? ' teacher' : ' teachers') +
-      '</button>').join('') +
-    '</div>' +
-    '<div class="hint">Choose 2 or 3 only when a grade level’s sections are split between teachers, each giving their own test and TOS. ' +
-    'Mean, MPS and SD then show each teacher’s row plus one combined row.</div>';
-  if (n && onFile > n) h += '<div class="note" style="margin:10px 0 0">Teacher ' + onFile + ' already has files for this assessment. ' +
-    'They stay on file until removed under Saved Files \u2192 ZipGrade results.</div>';
-  return h + '</div>';
-}
-function upFilesStep(p) {
-  const n = p ? UP_UI.teachers : 0;
-  const allDone = n > 0 && [...Array(n).keys()].every(i => {
-    const exs = DB.exams.filter(e => inPick(e, p) && (e.teacherSlot || 1) === i + 1);
-    return exs.length && exs.every(e => { const t = tosFor(e); return t && (t.teacherSlot || 1) === i + 1 && inPick(t, p); });
-  });
-  let h = '<div class="upstep upstep-wide' + (allDone ? ' done' : '') + (n ? '' : ' locked') + '">' +
-    '<div class="upstep-head"><span class="n" aria-hidden="true">7</span>' +
-    '<span class="t"><span class="sr">Step 7: </span>Upload each teacher’s files</span></div>';
-  if (!n) return h + '<div class="hint" style="margin-top:0">Finish steps 1 to 6 above to open the upload boxes.</div></div>';
-  h += '<div class="hint" style="margin:0 0 12px">Quickest: drop all of a teacher\u2019s files \u2014 ZipGrade results and tables of specifications for every grade level \u2014 into \u201cAll files at once\u201d. ' +
-    'Or upload the ZipGrade results first, then the table of specifications. Each file\u2019s grade level is read from the file and must be one of the grade levels ticked in step 5.</div><div class="upcards">';
-  for (let k = 1; k <= n; k++) h += upTeacherCard(k, p);
-  return h + '</div></div>';
-}
 /* The upload choices, laid out like the report filter: one row per step,
    the choices as tiles in shared columns. Each row takes ONE choice. */
 function upTiles(key, n, label, options, value, enabled, note) {
@@ -4972,11 +4921,37 @@ function upCrumbs(p) {
 function upChosenLine(p) {
   return '<div class="upchosen"><strong>' + esc(areaLabel(p.area)) + ' · ' + esc(gradeListText(p.grades)) + '</strong> — ' +
     esc(p.sy + ', Term ' + p.term + ', ' + examTypeLabel(p.examType)) +
-    ' <button type="button" class="inline-link" data-upgo="1">Change</button></div>';
+    ' <span class="upchosen-tip">To change this, use the boxes above.</span></div>';
 }
 function upNav(back, next, nextLabel, nextOff) {
   return '<div class="upnav">' + (back ? '<button type="button" class="btn ghost" data-upgo="' + back + '">← Back</button>' : '<span></span>') +
     (next ? '<span class="upnav-main"><button type="button" class="btn" data-upgo="' + next + '"' + (nextOff ? ' disabled' : '') + '>' + esc(nextLabel || 'Next') + ' →</button></span>' : '') + '</div>';
+}
+/* The upload choices on the pale line, in the same boxes as the report
+   filters. School year, term, exam and learning area take one choice
+   each, since every file is filed under exactly one; grade levels can be
+   several. Each box opens once the one before it is chosen. */
+function uploadBoxes() {
+  const u = UP_UI, s2 = !!u.sy, s3 = s2 && !!u.term, s4 = s3 && !!u.exam, s5 = s4 && !!u.area;
+  const box = (key, label, opts, enabled, why, multi) => {
+    const k = 'u-' + key, shown = openMsf === k && enabled, sel = multi ? u.grades.map(String) : [String(u[key])];
+    const on = opts.filter(o => sel.includes(String(o.v))), all = multi && on.length === opts.length;
+    const val = !on.length ? 'Choose' : all ? 'All grades' : on.length === 1 ? on[0].t : on.length + ' grades';
+    return '<div class="filt"><span class="filt-l" id="fl-' + k + '">' + label + '</span>' +
+      '<button type="button" class="filt-b f-' + (key === 'area' ? 'areas' : key) + (on.length ? '' : ' none') + '" id="fb-' + k + '" data-msf-toggle="' + k + '" aria-haspopup="true" aria-expanded="' + shown + '"' +
+        ' aria-labelledby="fl-' + k + ' fb-' + k + '"' + (enabled ? '' : ' disabled title="' + why + '"') + '><span>' + esc(val) + '</span>' + CARET + '</button>' +
+      '<div class="msf-panel" data-msf-panel="' + k + '" role="group" aria-labelledby="fl-' + k + '"' + (shown ? '' : ' hidden') + '>' +
+        (multi ? '<label class="msf-opt msf-all"><input type="checkbox" data-upg-all' + (all ? ' checked' : '') + '><span>Tick all</span></label>' : '') +
+        '<div class="msf-opts">' + opts.map(o => '<label class="msf-opt"><input ' +
+          (multi ? 'type="checkbox" data-upg="' + o.v + '"' : 'type="radio" name="up-' + key + '" data-upr="' + key + '" value="' + esc(String(o.v)) + '"') +
+          (sel.includes(String(o.v)) ? ' checked' : '') + '><span>' + esc(o.full || o.t) + '</span></label>').join('') + '</div></div></div>';
+  };
+  return '<div class="filt"><label class="filt-l" for="upSy">School Year</label><select id="upSy" class="filt-b f-sy"><option value="">Choose</option>' +
+      SCHOOL_YEARS.map(y => '<option value="' + esc(y) + '"' + (y === u.sy ? ' selected' : '') + '>' + esc(y) + '</option>').join('') + '</select></div>' +
+    box('term', 'Term', TERMS.map(t => ({ v: t, t: 'Term ' + t })), s2, 'Choose the school year first') +
+    box('exam', 'Exam', EXAM_TYPES.map(x => ({ v: x.id, t: x.id === 'TE' ? 'Term Exam' : x.short, full: x.label })), s3, 'Choose the term first') +
+    box('area', 'Learning Area', upAreaOptions().map(a => ({ v: a, t: areaLabel(a) })), s4, 'Choose the exam first') +
+    box('grades', 'Grade Level', GRADES.map(g => ({ v: g, t: 'Grade ' + g })), s5, 'Choose the learning area first', true);
 }
 function uploadSteps() {
   const p = upPick();
@@ -4987,29 +4962,15 @@ function uploadSteps() {
   let h = upCrumbs(p);
 
   if (UP_UI.page === 1) {
-    const s2 = !!UP_UI.sy, s3 = s2 && !!UP_UI.term, s4 = s3 && !!UP_UI.exam, s5 = s4 && !!UP_UI.area;
-    h += '<div class="panel ctxbar upbar"><div class="fsteps">';
-    h += '<div class="fstep' + (UP_UI.sy ? ' done' : '') + '">' + filterStepHead(1, 'School year', '', 'upSy') +
-      '<div class="fstep-all"></div><div class="ticks"><select id="upSy"><option value="">Choose the school year</option>' +
-      SCHOOL_YEARS.map(y => '<option value="' + esc(y) + '"' + (y === UP_UI.sy ? ' selected' : '') + '>' + esc(y) + '</option>').join('') +
-      '</select></div></div>';
-    h += upTiles('term', 2, 'Term', TERMS.map(t => ({ v: t, t: 'Term ' + t })), UP_UI.term, s2);
-    h += upTiles('exam', 3, 'Assessment', EXAM_TYPES.map(x => ({ v: x.id, t: x.id === 'TE' ? 'Term Exam' : x.short, full: x.label })), UP_UI.exam, s3);
-    h += upTiles('area', 4, 'Learning area', upAreaOptions().map(a => ({ v: a, t: areaLabel(a), full: a })), UP_UI.area, s4);
-    const sel = new Set(UP_UI.grades), allOn = GRADES.every(g => sel.has(g));
-    h += '<div class="fstep' + (s5 && sel.size ? ' done' : '') + (s5 ? '' : ' locked') + '">' +
-      filterStepHead(5, 'Grade level', 'up-grades', '') +
-      '<div class="fstep-all"><label class="tick tickall' + (allOn ? ' on' : '') + (s5 ? '' : ' off') + '">' +
-      '<input type="checkbox" data-upg-all' + (allOn ? ' checked' : '') + (s5 ? '' : ' disabled') + '><span>Tick all</span></label></div>' +
-      '<div class="ticks" role="group" aria-labelledby="up-grades">' +
-      GRADES.map(g => '<label class="tick' + (sel.has(g) ? ' on' : '') + (s5 ? '' : ' off') + '">' +
-        '<input type="checkbox" data-upg="' + g + '"' + (sel.has(g) ? ' checked' : '') + (s5 ? '' : ' disabled') + '><span>Grade ' + g + '</span></label>').join('') +
-      '</div></div>';
-    if (p) h += '<div class="fstep fstep-note"><div></div><div></div><div class="hint" style="margin:0">' +
-      (isCodeTeacher() ? 'Next, upload your ZipGrade results and table of specifications' +
-          (upSingleGrade(p) ? '.' : ' — each file’s grade level is read from the file.')
-        : upSingleGrade(p) ? 'One grade level ticked — next, say how many teachers handled it.'
-        : 'Several grade levels ticked — they are uploaded as one set (one teacher), each file’s grade level read from the file.') + '</div></div>';
+    const next = !UP_UI.sy ? 'choose the School Year' : !UP_UI.term ? 'choose the Term' : !UP_UI.exam ? 'choose the Exam'
+      : !UP_UI.area ? 'choose the Learning Area' : 'choose the Grade Level';
+    h += '<div class="panel ctxbar upbar"><div class="upready">' + (p
+      ? '<div class="big">' + esc(areaLabel(p.area)) + ' &middot; ' + esc(gradeListText(p.grades)) + '</div><p><strong>' +
+        esc('SY ' + p.sy + ', Term ' + p.term + ', ' + examTypeLabel(p.examType)) + '</strong></p><p>' +
+        (isCodeTeacher() ? 'Press Next to upload your ZipGrade results and table of specifications.'
+          : upSingleGrade(p) ? 'Press Next to say how many teachers handled this grade level.'
+          : 'Press Next to upload the files of these grade levels as one set. Each file’s grade level is read from the file.') + '</p>'
+      : '<div class="big">Choose what you will upload</div><p>Use the boxes above. Next: ' + next + '.</p>');
     h += '</div>' + upNav(0, upAsksTeachers(p) ? 2 : 3, 'Next', !p) + '</div>';
     return h;
   }
@@ -5017,7 +4978,7 @@ function uploadSteps() {
   if (UP_UI.page === 2) {
     const onFile = upTeachersOnFile(p);
     h += '<div class="panel ctxbar upbar">' + upChosenLine(p) + '<div class="fsteps">';
-    h += upTiles('teachers', 6, 'Number of teachers', [1, 2, 3].map(k => ({ v: k, t: k + (k === 1 ? ' teacher' : ' teachers') })), UP_UI.teachers || 1, true);
+    h += upTiles('teachers', 2, 'Number of teachers', [1, 2, 3].map(k => ({ v: k, t: k + (k === 1 ? ' teacher' : ' teachers') })), UP_UI.teachers || 1, true);
     h += '<div class="fstep fstep-note"><div></div><div></div><div class="hint" style="margin:0">' +
       'Choose 2 or 3 only when ' + esc(gradeListText(p.grades)) + '’s sections are split between teachers, each giving their own test and TOS. ' +
       'You will then upload Teacher 1’s files, then Teacher 2’s, and so on. Mean, MPS and SD show each teacher’s row plus one combined row.' +
@@ -5494,7 +5455,7 @@ function filterBoxes(keys) {
     const sel = new Set(FILTER[key].map(String)), on = opts.filter(o => sel.has(String(o.v))), avail = opts.filter(o => o.avail);
     const all = avail.length > 1 && avail.every(o => sel.has(String(o.v)));
     const val = !on.length ? tx[1] : on.length === 1 ? on[0].t
-      : all && key !== 'term' && key !== 'exam' ? 'All ' + tx[2] : on.length <= 2 ? on.map(o => o.t).join(', ') : on.length + ' ' + tx[2];
+      : all && key !== 'term' && key !== 'exam' ? 'All ' + tx[2] : on.map(o => o.t).join(', ').length <= 11 ? on.map(o => o.t).join(', ') : on.length + ' ' + tx[2];
     const shown = openMsf === key && open[key];
     return '<div class="filt"><span class="filt-l" id="fl-' + key + '">' + tx[0] + '</span>' +
       '<button type="button" class="filt-b f-' + key + (on.length ? '' : ' none') + '" id="fb-' + key + '" data-msf-toggle="' + key + '" aria-haspopup="true" aria-expanded="' + shown + '"' +
@@ -5520,6 +5481,42 @@ function renderKeepingList() {
   const a = at(), y = a ? a.scrollTop : 0;
   render();
   const b = at(); if (b) b.scrollTop = y;
+}
+/* One labelled box with its list, for the filter lines of Saved Files and
+   Teacher Reports. o: key, label, cls (width), opts [{v, t, full, off}],
+   sel (chosen values), attr(option) for each input, multi, none (text when
+   nothing is chosen), all (text when everything is), many (counted noun),
+   allAttr for a "Tick all" line, disabled (the reason, when closed). */
+function pickBox(o) {
+  const sel = new Set(o.sel.map(String)), on = o.opts.filter(x => sel.has(String(x.v))), live = o.opts.filter(x => !x.off);
+  const all = !!o.multi && live.length > 1 && live.every(x => sel.has(String(x.v)));
+  const val = !on.length ? o.none : all && o.all ? o.all : on.length === 1 ? on[0].t : on.map(x => x.t).join(', ').length <= 11 ? on.map(x => x.t).join(', ') : on.length + ' ' + o.many;
+  const shown = openMsf === o.key && !o.disabled;
+  return '<div class="filt"><span class="filt-l" id="fl-' + o.key + '">' + o.label + '</span>' +
+    '<button type="button" class="filt-b f-' + o.cls + '" id="fb-' + o.key + '" data-msf-toggle="' + o.key + '" aria-haspopup="true" aria-expanded="' + shown + '" aria-labelledby="fl-' + o.key + ' fb-' + o.key + '"' +
+      (o.disabled ? ' disabled title="' + esc(o.disabled) + '"' : '') + '><span>' + esc(val) + '</span>' + CARET + '</button>' +
+    '<div class="msf-panel" data-msf-panel="' + o.key + '" role="group" aria-labelledby="fl-' + o.key + '"' + (shown ? '' : ' hidden') + '>' +
+      (o.allAttr && live.length > 1 ? '<label class="msf-opt msf-all"><input type="checkbox" ' + o.allAttr + (all ? ' checked' : '') + '><span>Tick all</span></label>' : '') +
+      '<div class="msf-opts">' + o.opts.map(x => '<label class="msf-opt' + (x.off ? ' off' : '') + '"><input type="' + (o.multi ? 'checkbox' : 'radio') + '"' + (o.multi ? '' : ' name="pk-' + o.key + '"') + ' ' + o.attr(x) +
+        (sel.has(String(x.v)) ? ' checked' : '') + (x.off ? ' disabled' : '') + '><span>' + esc(x.full || x.t) + '</span></label>').join('') +
+      (o.opts.length ? '' : '<div class="msf-empty">Nothing on file yet</div>') + '</div></div></div>';
+}
+const TERM_OPTS = () => TERMS.map(t => ({ v: t, t: 'Term ' + t }));
+const EXAM_OPTS = () => EXAM_TYPES.map(x => ({ v: x.id, t: x.id === 'TE' ? 'Term Exam' : x.short, full: x.label }));
+/* Saved Files: nothing ticked in a box means everything. No Section box,
+   because one file holds all the sections of a grade level. */
+function savedBoxes(kind) {
+  const f = SF[kind], src = kind === 'exam' ? DB.exams : DB.toses;
+  const areas = [...new Set(src.map(x => x.area).concat(f.area))].sort((a, b) => (LEARNING_AREAS.indexOf(a) + 99) % 99 - (LEARNING_AREAS.indexOf(b) + 99) % 99);
+  const grades = [...new Set(src.map(x => +x.grade).filter(Boolean).concat(f.grade))].sort((a, b) => a - b);
+  const box = (k, label, cls, opts, none, many) => pickBox({ key: 's-' + k, label, cls, opts, sel: f[k], multi: true, none, all: none, many,
+    attr: x => 'data-sff="' + kind + '|' + k + '" value="' + esc(String(x.v)) + '"', allAttr: 'data-sffall="' + kind + '|' + k + '"' });
+  return '<div class="filt"><label class="filt-l" for="sfSy">School Year</label><select id="sfSy" class="filt-b f-sy" data-sfsy="' + kind + '"><option value="">All</option>' +
+      SCHOOL_YEARS.map(y => '<option value="' + esc(y) + '"' + (f.sy.includes(y) ? ' selected' : '') + '>' + esc(y) + '</option>').join('') + '</select></div>' +
+    box('term', 'Term', 'term', TERM_OPTS(), 'All terms', 'terms') +
+    box('exam', 'Exam', 'exam', EXAM_OPTS(), 'All exams', 'exams') +
+    box('area', 'Learning Area', 'areas', areas.map(a => ({ v: a, t: areaLabel(a) })), 'All areas', 'areas') +
+    box('grade', 'Grade Level', 'grades', grades.map(g => ({ v: g, t: 'Grade ' + g })), 'All grades', 'grades');
 }
 function contextBar() {
   return FILTER_VIEWS.includes(VIEW) ? '' : '<div class="panel filtpanel"><div class="filts">' + filterBoxes(FILTER_KEYS) + '</div></div>';
@@ -5620,6 +5617,10 @@ function bindFilterUi() {
       saveFilter(); syncCtxFromFilter(); renderKeepingList();
       const again = document.querySelector('[data-tick-all="' + key + '"]'); if (again) again.focus({ preventScroll: true });
       return;
+    }
+    if (openMsf && ev.target.matches('.msf-panel input[type=radio]')) {
+      const b = document.querySelector('[data-msf-toggle="' + openMsf + '"]');
+      openFilter(null); if (b) b.focus({ preventScroll: true });
     }
     if (openMsf && !ev.target.closest('.msf-panel')) openFilter(null);
   });
@@ -7081,24 +7082,19 @@ function bindView() {
   /* uploads — the step-by-step boxes. Choosing a step moves the focus on
      to the next one; changing any of steps 1-4 re-reads how many
      teachers already have files for the new choice. */
-  const upNext = id => { const el = $(id); if (el && !el.disabled) el.focus(); };
+  const upNext = k => { const el = document.querySelector('[data-msf-toggle="u-' + k + '"]'); if (el && !el.disabled) el.focus({ preventScroll: true }); };
+  /* a new choice always starts again from the first page, so files are
+     never dropped under a choice that was changed half way */
+  const upRestart = () => { UP_UI.page = 1; UP_UI.tk = 1; upChanged(); };
   const upChanged = () => { const p = upPick(); UP_UI.teachers = !p ? 0 : p.grades.length > 1 ? 1 : (upTeachersOnFile(p) || 1); };
-  on('upSy', 'change', e => { UP_UI.sy = e.target.value; upChanged(); render(); upNext('upTerm'); });
-  on('upTerm', 'change', e => { UP_UI.term = e.target.value; upChanged(); render(); upNext('upExam'); });
-  on('upExam', 'change', e => { UP_UI.exam = e.target.value; upChanged(); render(); upNext('upGrade'); });
+  on('upSy', 'change', e => { UP_UI.sy = e.target.value; upRestart(); render(); upNext('term'); });
+  const upGrades = (list, again) => { UP_UI.grades = list; upRestart(); render(); const x = document.querySelector(again); if (x) x.focus({ preventScroll: true }); };
   document.querySelectorAll('[data-upg]').forEach(c => c.onchange = () => {
     const g = +c.dataset.upg, set = new Set(UP_UI.grades);
     if (c.checked) set.add(g); else set.delete(g);
-    UP_UI.grades = GRADES.filter(x => set.has(x)); upChanged(); render();
+    upGrades(GRADES.filter(x => set.has(x)), '[data-upg="' + g + '"]');
   });
-  document.querySelectorAll('[data-upg-all]').forEach(c => c.onchange = () => {
-    UP_UI.grades = c.checked ? GRADES.slice() : []; upChanged(); render();
-  });
-  on('upArea', 'change', e => {
-    UP_UI.area = e.target.value; upChanged(); render();
-    const b = document.querySelector('#upTeachers button.on') || document.querySelector('#upTeachers button');
-    if (b && !b.disabled) b.focus();
-  });
+  document.querySelectorAll('[data-upg-all]').forEach(c => c.onchange = () => upGrades(c.checked ? GRADES.slice() : [], '[data-upg-all]'));
   document.querySelectorAll('[data-upgo]').forEach(b => b.onclick = () => {
     const v = b.dataset.upgo;
     if (v === 'new') { UP_UI.area = ''; UP_UI.grades = []; UP_UI.teachers = 0; UP_UI.tk = 1; UP_UI.page = 1; }
@@ -7112,7 +7108,8 @@ function bindView() {
   document.querySelectorAll('[data-upr]').forEach(r => r.onchange = () => {
     const k = r.dataset.upr;
     if (k === 'teachers') { UP_UI.teachers = +r.value; render(); return; }
-    UP_UI[k] = r.value; upChanged(); render();
+    UP_UI[k] = r.value; openMsf = null; upRestart(); render();
+    upNext({ term: 'exam', exam: 'area', area: 'grades' }[k]);
   });
   const onfile = document.querySelector('details.onfile');
   if (onfile) onfile.ontoggle = () => { UP_UI.onfileOpen = onfile.open; };
@@ -7192,10 +7189,19 @@ function bindView() {
     e.teacherSlot = newSlot; syncTeacherCount(e.area, e.grade, e.sy); save(e.id); render(); toast(areaLabel(e.area) + ' ' + e.grade + ' set to Teacher ' + newSlot);
   });
   /* Saved Files: filter, tick, remove */
-  document.querySelectorAll('[data-sff]').forEach(sel => sel.onchange = () => {
-    const [kind, k] = sel.dataset.sff.split('|');
-    SF[kind][k] = (k === 'term' || k === 'grade') && sel.value !== 'all' ? +sel.value : sel.value;
-    render();
+  const sfSet = (kind, k, list, again) => {
+    SF[kind][k] = list; renderKeepingList();
+    const x = document.querySelector(again); if (x) x.focus({ preventScroll: true });
+  };
+  document.querySelectorAll('[data-sfsy]').forEach(x => x.onchange = () => sfSet(x.dataset.sfsy, 'sy', x.value ? [x.value] : [], '#sfSy'));
+  document.querySelectorAll('[data-sff]').forEach(x => x.onchange = () => {
+    const [kind, k] = x.dataset.sff.split('|'), v = k === 'term' || k === 'grade' ? +x.value : x.value;
+    sfSet(kind, k, SF[kind][k].filter(y => y !== v).concat(x.checked ? [v] : []), '[data-sff="' + x.dataset.sff + '"][value="' + x.value + '"]');
+  });
+  document.querySelectorAll('[data-sffall]').forEach(x => x.onchange = () => {
+    const [kind, k] = x.dataset.sffall.split('|');
+    const every = [...document.querySelectorAll('[data-sff="' + x.dataset.sffall + '"]')].map(y => k === 'term' || k === 'grade' ? +y.value : y.value);
+    sfSet(kind, k, x.checked ? every : [], '[data-sffall="' + x.dataset.sffall + '"]');
   });
   document.querySelectorAll('[data-sfq]').forEach(inp => {
     let tm;
@@ -7207,7 +7213,7 @@ function bindView() {
   });
   document.querySelectorAll('[data-sfclear]').forEach(b => b.onclick = () => {
     const f = SF[b.dataset.sfclear];
-    ['sy', 'term', 'exam', 'area', 'grade'].forEach(k => f[k] = 'all'); f.q = ''; render();
+    ['sy', 'term', 'exam', 'area', 'grade'].forEach(k => { f[k] = []; }); f.q = ''; render();
   });
   document.querySelectorAll('[data-sftick]').forEach(c => c.onchange = () => {
     const i = c.dataset.sftick.indexOf('|'), kind = c.dataset.sftick.slice(0, i), id = c.dataset.sftick.slice(i + 1);
@@ -7830,13 +7836,23 @@ function rptTeacherName() {
   return t ? t.name : '';
 }
 function rptHeadName() { return ((SYNC.user && SYNC.user.heads) || {})[RPT.area] || TEACHER_HEADS[RPT.area] || ''; }
-function rptTiles(key, n, label, opts, value) {
-  return '<div class="fstep' + (value ? ' done' : '') + '">' + filterStepHead(n, label, 'rpt-' + key, '') + '<div class="fstep-all"></div>' +
-    '<div class="ticks" role="radiogroup" aria-labelledby="rpt-' + key + '">' + opts.map(o => {
-      const on = String(o.v) === String(value);
-      return '<label class="tick' + (on ? ' on' : '') + (o.off ? ' off' : '') + '"><input type="radio" name="rpt-' + key + '" data-rpt="' + key + '" value="' + esc(String(o.v)) + '"' +
-        (on ? ' checked' : '') + (o.off ? ' disabled' : '') + '><span>' + esc(o.t) + '</span></label>';
-    }).join('') + '</div></div>';
+/* School year, term, exam, learning area and grade level take one choice
+   each, since a report is about one test; sections can be several. */
+function reportBoxes() {
+  const mine = isCodeTeacher() ? (SYNC.user.classes || []).filter(c => c.sy === RPT.sy) : [];
+  const one = (k, label, cls, opts) => pickBox({ key: 'r-' + k, label, cls, opts, sel: RPT[k] === '' ? [] : [RPT[k]], none: 'Choose', many: '',
+    attr: x => 'data-rpt="' + k + '" value="' + esc(String(x.v)) + '"' });
+  const ready = RPT.term && RPT.exam && RPT.area && RPT.grade, units = ready ? rptUnits() : [], have = new Set(units.map(u => u.key));
+  const none = mine.filter(c => ready && c.area === RPT.area && +c.grade === +RPT.grade && !have.has(secKey(c.section)));
+  return '<div class="filt"><label class="filt-l" for="rptSy">School Year</label><select id="rptSy" class="filt-b f-sy">' +
+      SCHOOL_YEARS.map(y => '<option' + (y === RPT.sy ? ' selected' : '') + '>' + esc(y) + '</option>').join('') + '</select></div>' +
+    one('term', 'Term', 'term', TERM_OPTS()) + one('exam', 'Exam', 'exam', EXAM_OPTS()) +
+    one('area', 'Learning Area', 'areas', LEARNING_AREAS.filter(a => !mine.length || mine.some(c => c.area === a)).map(a => ({ v: a, t: areaLabel(a) }))) +
+    one('grade', 'Grade Level', 'grades', GRADES.map(g => ({ v: g, t: 'Grade ' + g, off: mine.length > 0 && !mine.some(c => +c.grade === g && (!RPT.area || c.area === RPT.area)) }))) +
+    pickBox({ key: 'r-sec', label: 'Section', cls: 'sections', multi: true, sel: units.filter(u => !RPT.off.has(u.key)).map(u => u.key),
+      opts: units.map(u => ({ v: u.key, t: u.section })).concat(none.map(c => ({ v: 'none:' + secKey(c.section), t: titleCase(c.section) + ' (no results)', off: true }))),
+      none: ready && units.length ? 'None chosen' : 'All sections', all: 'All sections', many: 'sections', attr: x => 'data-rptsec="' + esc(x.v) + '"', allAttr: 'data-rptsecall',
+      disabled: !ready ? 'Choose the grade level first' : units.length ? '' : 'No results for this test yet' });
 }
 function viewReports() {
   const teacher = isCodeTeacher(), cls = teacher ? (SYNC.user.classes || []) : [];
@@ -7849,30 +7865,22 @@ function viewReports() {
     if (!gs.includes(+RPT.grade)) RPT.grade = gs.length === 1 ? gs[0] : '';
   }
   let h = head(teacher ? 'My Reports' : 'Teacher Reports', 'Choose the test and the sections, then download each report as a Word file.');
-  h += '<div class="wrap"><div class="panel ctxbar upbar"><div class="fsteps">';
-  h += '<div class="fstep done">' + filterStepHead(1, 'School year', '', 'rptSy') + '<div class="fstep-all"></div><div class="ticks"><select id="rptSy">' +
-    SCHOOL_YEARS.map(y => '<option' + (y === RPT.sy ? ' selected' : '') + '>' + esc(y) + '</option>').join('') + '</select></div></div>';
-  h += rptTiles('term', 2, 'Term', TERMS.map(t => ({ v: t, t: 'Term ' + t })), RPT.term);
-  h += rptTiles('exam', 3, 'Assessment', EXAM_TYPES.map(x => ({ v: x.id, t: x.id === 'TE' ? 'Term Exam' : x.short })), RPT.exam);
-  h += rptTiles('area', 4, 'Learning area', LEARNING_AREAS.filter(a => !mine.length || mine.some(c => c.area === a)).map(a => ({ v: a, t: areaLabel(a) })), RPT.area);
-  h += rptTiles('grade', 5, 'Grade level', GRADES.map(g => ({ v: g, t: 'Grade ' + g, off: mine.length > 0 && !mine.some(c => +c.grade === g && (!RPT.area || c.area === RPT.area)) })), RPT.grade);
+  h += '<div class="wrap">';
   const ready = RPT.term && RPT.exam && RPT.area && RPT.grade, units = rptUnits();
-  if (ready) {
-    const have = new Set(units.map(u => u.key)), none = mine.filter(c => c.area === RPT.area && +c.grade === +RPT.grade && !have.has(secKey(c.section)));
-    h += '<div class="fstep' + (units.length ? ' done' : '') + '">' + filterStepHead(6, 'Sections', 'rpt-sec', '') + '<div class="fstep-all"></div><div class="ticks" role="group" aria-labelledby="rpt-sec">' +
-      units.map(u => '<label class="tick' + (RPT.off.has(u.key) ? '' : ' on') + '"><input type="checkbox" data-rptsec="' + esc(u.key) + '"' + (RPT.off.has(u.key) ? '' : ' checked') + '><span>' + esc(u.section) + '</span></label>').join('') +
-      none.map(c => '<label class="tick off"><input type="checkbox" disabled><span>' + esc(titleCase(c.section)) + ' (no results)</span></label>').join('') + '</div></div>';
-    const ts = teacher ? [] : rptTeachersOfClass().filter(t => t.secs.some(k => have.has(k)));
-    if (ts.length) h += '<div class="fstep fstep-note"><div></div><div></div><div class="hint" style="margin:0">Tick only the sections of: ' +
-      ts.map(t => '<button type="button" class="inline-link" data-rptteacher="' + esc(t.secs.join('|')) + '">' + esc(t.name) + '</button>').join(', ') + '</div></div>';
+  if (!ready) {
+    const next = !RPT.term ? 'choose the Term' : !RPT.exam ? 'choose the Exam' : !RPT.area ? 'choose the Learning Area' : 'choose the Grade Level';
+    return h + '<div class="panel"><div class="empty-state"><div class="big">Choose the test for your reports</div><p>Use the boxes above. Next: ' + next + '.</p></div></div></div>';
   }
-  h += '</div></div>';
-  if (!ready) return h + '</div>';
   if (!units.length) return h + '<div class="panel"><div class="empty-state"><div class="big">No results for this test yet</div>' +
     '<p>Upload the ZipGrade results of ' + esc(rptAreaName(RPT.area)) + ' ' + esc(String(RPT.grade)) + ', Term ' + esc(String(RPT.term)) + ' ' + esc(examTypeLabel(RPT.exam)) + ' first.</p>' +
     (can('upload') ? '<button class="btn" data-go="upload">Upload results</button>' : '') + '</div></div></div>';
 
-  const picked = rptPicked();
+  const picked = rptPicked(), have = new Set(units.map(u => u.key));
+  h += '<p class="homeline"><strong>' + esc(rptAreaName(RPT.area)) + ' ' + esc(String(RPT.grade)) + '</strong> &nbsp;&middot;&nbsp; SY ' + esc(RPT.sy) + ', Term ' + esc(String(RPT.term)) + ', ' + esc(examTypeLabel(RPT.exam)) +
+    ' &nbsp;&middot;&nbsp; ' + (picked.length ? esc(picked.map(u => u.section).join(', ')) : 'no section chosen') + '</p>';
+  const ts = teacher ? [] : rptTeachersOfClass().filter(t => t.secs.some(k => have.has(k)));
+  if (ts.length) h += '<p class="homeline">Show only the sections of: ' +
+    ts.map(t => '<button type="button" class="inline-link" data-rptteacher="' + esc(t.secs.join('|')) + '">' + esc(t.name) + '</button>').join(', ') + '</p>';
   h += '<div class="panel"><h3>Names on the reports</h3><div class="panel-body"><div class="two">' +
     txt('Prepared by (subject teacher)', 'rptTeacher', RPT.teacher !== null ? RPT.teacher : rptTeacherName()) +
     txt('Noted by (department head)', 'rptHead', RPT.head !== null ? RPT.head : rptHeadName()) + '</div>' +
@@ -7890,8 +7898,15 @@ function bindReports() {
   if (!isCodeTeacher() && SYNC.mode === 'cloud' && can('users') && TEACHER_LIST === null && !TEACHER_ERR) loadTeachers();
   const again = () => { RPT.off.clear(); RPT.teacher = RPT.head = null; render(); };
   if ($('rptSy')) $('rptSy').onchange = e => { RPT.sy = e.target.value; again(); };
-  all('[data-rpt]', b => b.onchange = () => { RPT[b.dataset.rpt] = b.value; again(); });
-  all('[data-rptsec]', b => b.onchange = () => { RPT.off[b.checked ? 'delete' : 'add'](b.dataset.rptsec); RPT.teacher = null; render(); });
+  const focusOn = q => { const x = document.querySelector(q); if (x && !x.disabled) x.focus({ preventScroll: true }); };
+  all('[data-rpt]', b => b.onchange = () => {
+    const k = b.dataset.rpt;
+    RPT[k] = b.value; openMsf = null; again();
+    focusOn('[data-msf-toggle="r-' + ({ term: 'exam', exam: 'area', area: 'grade', grade: 'sec' }[k]) + '"]');
+  });
+  const secs = (fn, q) => { fn(); RPT.teacher = null; renderKeepingList(); focusOn(q); };
+  all('[data-rptsec]', b => b.onchange = () => secs(() => RPT.off[b.checked ? 'delete' : 'add'](b.dataset.rptsec), '[data-rptsec="' + b.dataset.rptsec + '"]'));
+  all('[data-rptsecall]', b => b.onchange = () => secs(() => { RPT.off = new Set(b.checked ? [] : rptUnits().map(u => u.key)); }, '[data-rptsecall]'));
   all('[data-rptteacher]', b => b.onclick = () => {
     const keep = b.dataset.rptteacher.split('|');
     RPT.off = new Set(rptUnits().map(u => u.key).filter(k => !keep.includes(k))); RPT.teacher = null; render();
