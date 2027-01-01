@@ -244,7 +244,25 @@ button.linkish{background:none;border:0;color:var(--blue);cursor:pointer;padding
 .topbar h2{font-family:var(--serif);font-size:17.6px;line-height:1.25;margin:0;font-weight:700;letter-spacing:0;color:var(--ink)}
 .topbar h2{flex:0 1 auto;min-width:0}
 .topbar .spacer{flex:1}
-/* filter boxes, on the teal row and on the pale line */
+/* tiles on Home */
+.homeline{margin:0 0 14px;color:var(--ink-soft);font-size:14.6px}
+.homeline strong{color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.tile{background:var(--surface);border:1px solid var(--rule);border-top:3px solid var(--teal);border-radius:2px;box-shadow:0 8px 20px rgba(4,18,38,.07);padding:22px 26px 20px;display:flex;flex-direction:column;min-height:210px}
+.tile-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tile h3{margin:0;padding:0 0 8px;border:0;border-bottom:1px solid var(--rule);background:none;font-size:17px;font-weight:400;color:var(--ink-soft);line-height:1.3}
+.tile-pill{flex:none;font-size:13.4px;font-weight:700;padding:4px 11px;border-radius:14px;background:var(--teal-wash);color:var(--teal)}
+.tile-num{flex:1;display:flex;align-items:baseline;justify-content:center;gap:12px;padding:16px 0 12px;font-size:64px;line-height:1.1;font-weight:400;color:#41556F;font-variant-numeric:tabular-nums}
+.tile-num small{font-size:30px;margin-left:-8px}
+.tile-of{font-size:25px;color:var(--ink-soft)}
+.tile-bar{height:7px;border-radius:4px;background:#DFE6EF;overflow:hidden}
+.tile-bar span{display:block;height:100%;border-radius:4px;background:var(--teal)}
+.tile-foot{margin:10px 0 0;text-align:center;font-size:13.6px;color:var(--ink-soft)}
+.tile.green{border-top-color:var(--green)}.tile.green .tile-bar span{background:var(--green)}
+.tile.red{border-top-color:var(--red)}.tile.red .tile-bar span{background:var(--red)}
+.tile.amber{border-top-color:var(--amber)}.tile.amber .tile-bar span{background:var(--amber)}
+.tile-pill.green{background:var(--green-wash);color:var(--green)}.tile-pill.red{background:var(--red-wash);color:var(--red)}.tile-pill.amber{background:var(--amber-wash);color:#7F4F08}
+/* filter boxes on the pale line */
 .filts{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-width:0}
 .filt{position:relative;display:flex;align-items:center;gap:7px;min-width:0}
 .filt-l{font-weight:700;font-size:13.8px;white-space:nowrap}
@@ -259,9 +277,6 @@ button.linkish{background:none;border:0;color:var(--blue);cursor:pointer;padding
 .topbar.has-filts > .filts{flex:1 1 0}
 .topbar.has-filts > .spacer{display:none}
 .topbar.has-filts > .hdr-tools-wrap{flex:none;align-self:flex-start}
-#nav.filts{overflow:visible;padding:5px 0;gap:6px 20px}
-#nav .filt-l{color:#fff}
-#nav .filt-b{height:34px}
 .filt .msf-panel{top:calc(100% + 4px);left:auto;right:0;width:max-content;min-width:100%;max-width:min(320px,calc(100vw - 32px));color:var(--ink);z-index:45}
 .msf-opt.off{opacity:.5;cursor:not-allowed}
 .msf-all{border-bottom:1px solid var(--rule);font-weight:700;padding:9px 12px}
@@ -541,6 +556,9 @@ details.comp .inner{padding:14px}
 
 @media(max-width:860px){
   #main{overflow-x:clip}
+  .tiles{grid-template-columns:1fr;gap:12px}
+  .tile{min-height:0;padding:16px 18px}
+  .tile-num{font-size:52px;padding:10px 0}
   #topBanner{padding:8px 14px;gap:10px}
   #topBanner img{width:36px;height:36px}
   .tb-dept,.tb-kicker{display:none}
@@ -557,8 +575,6 @@ details.comp .inner{padding:14px}
   .um-hi,.tb-status{display:none}
   .um-panel{right:8px}
   .topbar.has-filts{flex-wrap:wrap;justify-content:flex-end}
-  .mb-sub:has(.filts){padding:0 16px}
-  #nav.filts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px 0 10px}
   .topbar .filts,.filtpanel .filts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 100%}
   .topbar.has-filts > .filts{flex:1 1 100%}
   .filt{flex-direction:column;align-items:stretch;gap:3px}
@@ -573,6 +589,7 @@ details.comp .inner{padding:14px}
   .wrap,.topbar{padding-left:16px;padding-right:16px}
 }
 @media print{
+  .tile{box-shadow:none;break-inside:avoid}
   #menuBar,.topbar .spacer,.controls,.btn,.usermenu,.hdr-tools-wrap,.tb-status{display:none!important}
   body{background:#fff}
   .panel{break-inside:avoid;border-color:#999}
@@ -3757,7 +3774,7 @@ function computeLSENAssessmentAreaSummary(areas, exams) {
     const meanPct = pcts.length ? pcts.reduce((a, b) => a + b, 0) / pcts.length : 0;
     return {
       area, takers: rows.length,
-      mean: round(meanPct / 100 * (sameItems ? items : 0), 2),
+      mean: rows.length ? round(c / rows.length, 2) : 0,
       mps: round(mps, 0),
       sd: round(stdev(rows.map(r => r.s.score)), 0)
     };
@@ -3784,8 +3801,9 @@ function toneFor(pct, cfg) {
    Navigation
    ============================================================ */
 const NAV = [
-  { g: 'Overview' },
-  { id: 'dashboard', label: 'Dashboard', show: () => !isCodeTeacher() },
+  { g: 'Home' },
+  { id: 'dashboard', label: 'Mean, MPS, SD', show: () => !isCodeTeacher() },
+  { id: 'bands', label: 'HP, LP, AP', show: () => !isCodeTeacher() },
   { g: 'Upload Results' },
   { id: 'upload', label: 'Upload Results', show: () => can('upload') },
   { g: 'Saved Files', show: () => can('upload') },
@@ -3839,13 +3857,8 @@ function buildNav() {
     b.onclick = () => open(g.items[0]);
     main.appendChild(b);
   });
-  /* Overview has one page, so its row holds the first three filters; any
-     other tab with a single page of the same name needs no second button */
-  const inRow = VIEW === 'dashboard';
-  nav.classList.toggle('filts', inRow);
-  nav.setAttribute('aria-label', inRow ? 'School year, term and exam' : 'Pages in this menu');
-  if (inRow) nav.innerHTML = filterBoxes(['sy', 'term', 'exam']);
-  (cur && !inRow ? cur.items.filter(n => cur.items.length > 1 || n.label !== cur.name) : []).forEach(n => {
+  /* a tab with a single page of the same name needs no second button */
+  (cur ? cur.items.filter(n => cur.items.length > 1 || n.label !== cur.name) : []).forEach(n => {
     const b = document.createElement('button'), on = VIEW === n.id;
     b.type = 'button'; b.className = 'nav-item' + (on ? ' on' : '');
     b.dataset.view = n.id;
@@ -3954,7 +3967,7 @@ function render() {
       '<p style="margin-top:0">This page could not be drawn: <strong>' + esc(e.message) + '</strong></p>' +
       '<p>Your uploaded results are safe. Try another page, or reload and sign in again. ' +
       'If it keeps happening, download a backup from Settings before making further changes.</p>' +
-      '<button class="btn" data-go="dashboard">Back to the dashboard</button></div></div></div>';
+      '<button class="btn" data-go="dashboard">Back to Home</button></div></div></div>';
     try { bindView(); } catch (e2) {}
     if (window.console) console.error(e);
     return;
@@ -3966,7 +3979,7 @@ function render() {
 
 function renderInner(main) {
   const fns = {
-    dashboard: viewDashboard, upload: viewUpload, savedZip: viewSavedZip, savedTos: viewSavedTos,
+    dashboard: viewDashboard, bands: viewBands, upload: viewUpload, savedZip: viewSavedZip, savedTos: viewSavedTos,
     items: viewItems, competency: viewCompetency,
     assessmentArea: viewAssessmentArea, leastLearned: viewLeastLearned,
     remediation: viewRemediation, studentScores: viewStudentScores,
@@ -3993,7 +4006,7 @@ function head(title, lede, right) {
      already say what the page is narrowed to. */
   if (FILTER_VIEWS.includes(VIEW) && !/went wrong/.test(title)) {
     return '<div class="topbar has-filts"><h2 class="fh">' + esc(title) + '<span class="fh-sub">' + esc(filterSummary()) + '</span></h2>' +
-      '<div class="filts">' + filterBoxes(VIEW === 'dashboard' ? ['areas', 'grades', 'sections'] : FILTER_KEYS) + '</div>' +
+      '<div class="filts">' + filterBoxes(FILTER_KEYS) + '</div>' +
       (right || '') + '<div class="spacer"></div>' + headerToolsHTML() + '</div>';
   }
   return '<div class="topbar"><h2' + (lede ? ' title="' + esc(lede) + '"' : '') + '>' + esc(title) + '</h2>' +
@@ -4253,7 +4266,7 @@ function computeAreaSummary(areas, exams) {
     const meanPct = pcts.length ? pcts.reduce((a, b) => a + b, 0) / pcts.length : 0;
     return {
       area, takers: rows.length,
-      mean: round(meanPct / 100 * (sameItems ? items : 0), 2),
+      mean: rows.length ? round(c / rows.length, 2) : 0,
       mps: round(mps, 0),
       sd: round(stdev(rows.map(r => r.s.score)), 0)
     };
@@ -4432,9 +4445,71 @@ function weakestCompetenciesPanel(exams, cfg, limit) {
   return h;
 }
 
+/* One set of figures for everything the filters show, worked out the same
+   way as each learning area's row in the table under the tiles. */
+function wholeSummary(exams) {
+  const scores = [];
+  let possible = 0;
+  exams.forEach(e => studentsOf(e).forEach(x => { scores.push(x.score); possible += e.totalItems; }));
+  const sum = scores.reduce((a, b) => a + b, 0), items = new Set(exams.map(e => e.totalItems));
+  return { takers: scores.length, mean: scores.length ? round(sum / scores.length, 2) : 0, mps: possible ? round(round(sum / possible * 100), 0) : 0,
+    sd: round(stdev(scores), 0), items: items.size === 1 ? [...items][0] : 0 };
+}
+/* What the tiles are about, in one line above them. */
+function homeLine(exams) {
+  const papers = exams.reduce((a, e) => a + studentsOf(e).length, 0);
+  const learners = new Set(exams.flatMap(e => studentsOf(e).map(learnerKey))).size;
+  return '<p class="homeline"><strong>' + esc(reportTitle()) + '</strong> &nbsp;&middot;&nbsp; SY ' + esc(CTX.sy) + ' &nbsp;&middot;&nbsp; ' +
+    learners.toLocaleString('en-US') + ' learner' + (learners === 1 ? '' : 's') +
+    (papers !== learners ? ', ' + papers.toLocaleString('en-US') + ' answer sheets' : '') + '</p>';
+}
+/* A tile: name, one large figure, and optionally "/ total", a label at the
+   upper right, a progress bar and a line of explanation. */
+function tile(name, value, o) {
+  o = o || {};
+  return '<section class="tile ' + (o.tone || '') + '"><div class="tile-top"><h3>' + esc(name) + '</h3>' +
+      (o.pill ? '<span class="tile-pill ' + (o.pillTone || o.tone || '') + '">' + esc(o.pill) + '</span>' : '') + '</div>' +
+    '<div class="tile-num">' + value + (o.of ? '<span class="tile-of">/ ' + o.of.toLocaleString('en-US') + '</span>' : '') + '</div>' +
+    (o.bar === undefined ? '' : '<div class="tile-bar"><span style="width:' + Math.max(0, Math.min(100, o.bar)) + '%"></span></div>') +
+    (o.foot ? '<p class="tile-foot">' + esc(o.foot) + '</p>' : '') + '</section>';
+}
+function viewBands() {
+  const cfg = DB.cfg;
+  let h = head('HP, LP, AP', 'How many test takers are high, low and average performing.') + '<div class="wrap">';
+  if (!DB.exams.length) return h + noData('No ZipGrade results have been uploaded.') + '</div>';
+  if (!filterReady()) return h + filterPrompt() + coveragePanel() + '</div>';
+  const exams = EXAMS();
+  if (!exams.length) return h + noCycleData() + '</div>';
+  const n = { HP: 0, AP: 0, LP: 0 };
+  exams.forEach(e => studentsOf(e).forEach(x => { n[classify(x.score, cfg)]++; }));
+  const total = n.HP + n.AP + n.LP, pc = v => total ? v / total * 100 : 0;
+  const one = (k, name, tone, range) => tile(name, n[k].toLocaleString('en-US'), { of: total, tone, bar: pc(n[k]), pill: pc(n[k]).toFixed(0) + '%', foot: 'scores ' + range });
+  h += homeLine(exams) + '<div class="tiles">' +
+    one('HP', 'High Performing (HP)', 'green', cfg.hpScore + ' and above') +
+    one('LP', 'Low Performing (LP)', 'red', (cfg.apScore - 1) + ' and below') +
+    one('AP', 'Average Performing (AP)', 'amber', cfg.apScore + ' to ' + (cfg.hpScore - 1)) + '</div>';
+
+  const bySection = FILTER.sections.length > 0, multi = multiCycleView();
+  const rows = computeMeanMpsSdRows(cfg).filter(x => x.kind !== 'part');
+  const cell = (v, t) => '<td class="num">' + v + '</td><td class="num">' + (t ? (v / t * 100).toFixed(0) + '%' : '\u2014') + '</td>';
+  h += '<div class="panel"><h3>' + (bySection ? 'By learning area, grade level and section' : 'By learning area and grade level') + '</h3>' +
+    '<div class="panel-body flush"><div class="tbl-scroll"><table class="grid"><thead><tr><th>Learning area</th><th class="num">Grade</th>' +
+    (bySection ? '<th>Section</th>' : '') + '<th class="num">Takers</th><th class="num">HP</th><th class="num">% HP</th><th class="num">LP</th>' +
+    '<th class="num">% LP</th><th class="num">AP</th><th class="num">% AP</th><th>Distribution</th></tr></thead><tbody>';
+  rows.forEach(x => {
+    h += '<tr><td class="rowhead">' + esc(areaLabel(x.area)) + (multi ? '<div class="comp-sub">' + esc(x.cycle) + '</div>' : '') + '</td><td class="num">' + x.grade + '</td>' +
+      (bySection ? '<td>' + esc(x.section) + '</td>' : '') + '<td class="num">' + x.n + '</td>' +
+      cell(x.HP, x.n) + cell(x.LP, x.n) + cell(x.AP, x.n) + '<td>' + distBar(x.HP, x.AP, x.LP) + '</td></tr>';
+  });
+  h += '</tbody></table></div>' + hpLegend() + '<div class="dlbar" style="padding:0 16px 16px"><span class="spacer"></span>' +
+    '<button class="btn sm" id="pdfAssessmentArea">Download as PDF</button> ' +
+    '<button class="btn sm ghost" id="dlAssessmentAreaXlsx">Download as Excel</button></div></div></div>';
+  return h + '</div>';
+}
+
 function viewDashboard() {
   const cfg = DB.cfg;
-  let h = head('Assessment dashboard',
+  let h = head('Mean, MPS, SD',
     'Mean percentage score by learning area and grade level for the assessment selected below.');
   h += '<div class="wrap">' + contextBar();
   if (!DB.exams.length) return h + noData('No ZipGrade results have been uploaded.') + '</div>';
@@ -4449,20 +4524,12 @@ function viewDashboard() {
   }
 
   const areas = allAreas(), grades = allGrades();
-  const all = [];
-  exams.forEach(e => studentsOf(e).forEach(s => all.push({ s, e })));
-  /* A student who took Filipino 7, English 7, Math 7, etc. shows up once per
-     subject in `all` — count them once here instead of once per subject. */
-  const uniqueTakers = new Set(all.map(x => learnerKey(x.s))).size;
-  const totalCorrect = all.reduce((a, x) => a + x.s.score, 0);
-  const totalPossible = all.reduce((a, x) => a + x.e.totalItems, 0);
-  const schoolMPS = totalPossible ? round(totalCorrect / totalPossible * 100) : 0;
-
-  h += '<div class="panel"><h3>' + esc(cfg.school) + '<span class="sub">' + esc(reportTitle()) + ' &nbsp;·&nbsp; SY ' + esc(CTX.sy) + '</span></h3>' +
-    '<div class="stats">' +
-    stat('School mean percentage score', schoolMPS.toFixed(0) + '<small>%</small>', 'blue') +
-    stat('Test takers recorded', uniqueTakers) +
-    '</div></div>';
+  const sum = wholeSummary(exams), schoolMPS = sum.mps, gap = MPS_TARGET - sum.mps;
+  h += homeLine(exams) + '<div class="tiles">' +
+    tile('Mean', sum.mean.toFixed(2), { of: sum.items, foot: sum.items ? 'average score out of ' + sum.items + ' items' : 'average score; the number of items varies' }) +
+    tile('MPS', sum.mps.toFixed(0) + '<small>%</small>', { bar: sum.mps, tone: gap > 0 ? '' : 'green',
+      pill: gap > 0 ? gap.toFixed(0) + ' below target' : 'Target met', pillTone: gap > 0 ? 'amber' : 'green', foot: 'mean percentage score; the target is ' + MPS_TARGET }) +
+    tile('SD', sum.sd.toFixed(0), { foot: 'standard deviation; how spread out the scores are' }) + '</div>';
 
   /* Mean, MPS and SD per learning area, whole school, before the grade-level matrix below */
   h += '<div class="panel"><h3>Mean, MPS and SD by learning area</h3><div class="panel-body flush"><div class="tbl-scroll">' +
@@ -5400,11 +5467,9 @@ function filterTickOptions(key) {
 /* The report filter: a row of labelled boxes. School year, term, exam and
    learning area are needed before any result shows, and each opens once
    the one before it is chosen. Grade level and section narrow things
-   further. On the dashboard the first three sit on the teal menu row and
-   the rest on the pale line; on the other result pages, whose teal row
-   lists the pages, all six sit on the pale line. */
+   further. All six sit on the pale line under the menu. */
 const FILTER_KEYS = ['sy', 'term', 'exam', 'areas', 'grades', 'sections'];
-const FILTER_VIEWS = ['dashboard', 'assessmentArea', 'items', 'leastLearned', 'competency', 'remediation', 'studentScores', 'export'];
+const FILTER_VIEWS = ['dashboard', 'bands', 'assessmentArea', 'items', 'leastLearned', 'competency', 'remediation', 'studentScores', 'export'];
 const FILTER_TEXT = {
   sy: ['School Year', 'Choose'], term: ['Term', 'Choose', 'terms'], exam: ['Exam', 'Choose', 'exams'],
   areas: ['Learning Area', 'Choose', 'areas'], grades: ['Grade Level', 'All grades', 'grades'],
@@ -6715,7 +6780,7 @@ function viewSettings() {
     txt('School', 'cfgSchool', c.school) + txt('Division', 'cfgDivision', c.division) +
     txt('Region', 'cfgRegion', c.region) +
     txt('Examination title — leave blank to name it from the term and assessment', 'cfgTitle', c.examTitle) +
-    '</div><p class="hint">The school year comes from the assessment picker on the dashboard, not from here. ' +
+    '</div><p class="hint">The school year comes from the School Year filter on Home, not from here. ' +
     'With the title left blank, reports are headed “' + esc(reportTitle()) + '” for the assessment currently selected.</p>' +
     '</div></div>';
 
@@ -6734,7 +6799,7 @@ function viewSettings() {
     '<span class="sub">' + esc(ctxLabel()) + '</span></h3>';
   if (!EXAMS().length) {
     h += '<div class="panel-body"><p style="margin:0;color:var(--ink-soft)">' +
-      'No results are on file for this assessment. Choose another on the dashboard, or upload the results first.</p></div>';
+      'No results are on file for this assessment. Choose another on Home, or upload the results first.</p></div>';
   } else {
     h += '<div class="panel-body flush">' +
       '<div class="dlbar"><span>Enrolment is recorded separately for every term and assessment, because learners ' +
@@ -7324,7 +7389,7 @@ function exportDashboardPDF() {
     r.rank === null ? '\u2014' : r.rank, r.gap === null ? '\u2014' : (r.gap < 0 ? '-' + Math.abs(r.gap).toFixed(0) : r.gap.toFixed(0))]);
   const flagRows = weakestRowsExport(leastLearnedRows(exams, DB.cfg).slice(0, 14));
   simpleTablePDF({
-    title: 'Assessment dashboard',
+    title: 'Mean, MPS and SD',
     subtitle: ctxLabel(),
     tables: [
       { heading: 'Mean, MPS and SD by learning area', head: ['Learning area', 'Takers', 'Mean', 'MPS', 'SD', 'Rank', 'Gap (75 - MPS)'], body: areaRows },
@@ -7340,7 +7405,7 @@ async function exportDashboardXLSX() {
   const flagRows = weakestRowsExport(leastLearnedRows(exams, DB.cfg).slice(0, 14));
   await simpleTableXLSX({
     sheetName: 'Dashboard',
-    title: 'Assessment dashboard',
+    title: 'Mean, MPS and SD',
     subtitle: ctxLabel(),
     tables: [
       { heading: 'Mean, MPS and SD by learning area', head: ['Learning area', 'Takers', 'Mean', 'MPS', 'SD', 'Rank', 'Gap (75 - MPS)'], body: areaRows, numFmtCols: [2, 3, 4] },
