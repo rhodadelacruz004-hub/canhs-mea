@@ -35,7 +35,7 @@
   --teal-wash:#E1EEEF;
   --sans:"Century Gothic","CenturyGothic","Jost","URW Gothic","Apple Gothic",Futura,"Trebuchet MS",sans-serif;
   --serif:"Century Gothic","CenturyGothic","Jost","URW Gothic",Futura,"Trebuchet MS",sans-serif;
-  --rail:246px;
+  --band:#DCEBEB;
 }
 
 *{box-sizing:border-box}
@@ -116,7 +116,7 @@ a{color:var(--blue)}
 /* ---------- shell ---------- */
 html,body{height:100%}
 #app{display:none;min-height:100vh}
-#app.on{display:flex;flex-direction:column;height:100vh}
+#app.on{display:flex;flex-direction:column}
 
 #topBanner{
   flex:none;display:flex;align-items:center;gap:16px;
@@ -128,39 +128,34 @@ html,body{height:100%}
 .tb-dept{font-size:12.1px;color:var(--ink-soft);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb-school{font-family:var(--serif);font-size:27.7px;font-weight:700;color:var(--ink);letter-spacing:.01em;white-space:nowrap;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tb-spacer{flex:1;min-width:12px}
-.tb-kicker{font-size:25.4px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;flex:none}
+.tb-kicker{align-self:flex-end;line-height:1.5;font-size:21.5px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;flex:none}
 
-/* upper right of the banner: the page title, and under it when the data
-   on screen was last updated, with a button to fetch the latest now */
-.tb-right{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
-.tb-right .tb-kicker{line-height:1.15}
-.tb-status{display:flex;align-items:center;gap:12px}
-.tb-updated{font-size:14.8px;color:var(--ink-faint);white-space:nowrap}
-.tb-updated.bad{color:var(--red)}
-.tb-refresh{
-  border:1px solid var(--rule);background:var(--surface);color:var(--blue-deep);
-  font-weight:600;font-size:14.8px;line-height:1.35;padding:4px 14px;border-radius:3px;cursor:pointer;
-}
-.tb-refresh:hover{background:var(--teal-wash);border-color:var(--rule-strong)}
-.tb-refresh:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+/* when the data on screen was last updated, with a button to fetch the
+   latest now: right end of the second menu row */
+.tb-status{flex:none;display:flex;align-items:center;gap:6px;padding-left:16px}
+.tb-updated{font-size:13.6px;color:#D5E6E8;white-space:nowrap}
+.tb-updated.bad{color:#FFC9C4}
+.tb-refresh{width:32px;height:32px;padding:0;display:grid;place-items:center;background:none;border:0;border-radius:3px;color:#fff;cursor:pointer}
+.tb-refresh svg{width:18px;height:18px;display:block}
+.tb-refresh:hover{background:rgba(255,255,255,.14)}
+.tb-refresh:focus-visible{outline:2px solid #E8B93B;outline-offset:1px}
 .tb-refresh:disabled{opacity:.55;cursor:progress}
 
-/* account menu at the right end of the teal title bar */
+/* account menu at the right end of the main menu row */
 .usermenu{
   flex:none;align-self:center;margin-left:auto;
-  display:flex;align-items:center;gap:14px;
-  padding-left:20px;border-left:1px solid rgba(255,255,255,.2);
+  display:flex;align-items:center;gap:6px;padding-left:20px;
 }
-.um-hi{color:#fff;font-weight:700;font-size:16.5px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+.um-hi{color:#fff;font-weight:700;font-size:15.4px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
 .um-toggle{
-  width:40px;height:40px;padding:0;display:grid;place-items:center;cursor:pointer;
+  width:36px;height:36px;padding:0;display:grid;place-items:center;cursor:pointer;
   background:none;border:0;border-radius:3px;color:#fff;
 }
 .um-toggle:hover,.usermenu.open .um-toggle{background:rgba(255,255,255,.12)}
 .um-toggle:focus-visible{outline:2px solid #E8B93B;outline-offset:2px}
 .um-toggle svg{width:22px;height:22px;display:block}
 .um-panel{
-  position:absolute;top:calc(100% + 3px);right:30px;z-index:5;
+  position:absolute;top:100%;right:30px;z-index:5;
   width:360px;max-width:calc(100vw - 32px);
   background:var(--surface);color:var(--ink);
   border:1px solid var(--rule);border-top:0;border-radius:0 0 4px 4px;
@@ -183,22 +178,22 @@ html,body{height:100%}
 .um-item svg{width:20px;height:20px;flex:none;color:var(--ink-soft)}
 .um-item .um-sub{display:block;font-weight:400;font-size:13.2px;color:var(--ink-faint);margin-top:1px}
 .um-item .um-sub.bad{color:var(--red)}
-.um-mobile{display:none}
+.um-sync{padding:12px 20px;font-size:13.8px;color:var(--ink-faint);line-height:1.45}
+.um-sync .syncstate{color:var(--ink);font-weight:700}
+.um-sync .syncstate button{color:inherit}
 
-/* Save, Print, Excel and PDF — a row of icon buttons under the greeting */
-.um-stack{flex:none;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;align-self:center}
-.um-stack .usermenu{margin-left:0}
-.hdr-tools{display:flex;gap:8px;padding-left:20px}
+/* Save, Print, Excel and PDF — icon buttons at the right end of the page bar */
+.hdr-tools{display:flex;gap:8px}
 .hdr-tool{
-  width:34px;height:30px;padding:0;display:grid;place-items:center;cursor:pointer;position:relative;
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);border-radius:3px;color:#fff;
+  width:38px;height:36px;padding:0;display:grid;place-items:center;cursor:pointer;position:relative;
+  background:#fff;border:1px solid #BCD3D3;border-radius:3px;color:var(--ink);
 }
-.hdr-tool:hover:not(:disabled){background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45)}
-.hdr-tool:focus-visible{outline:2px solid #E8B93B;outline-offset:2px}
+.hdr-tool:hover:not(:disabled){background:#F3F9F9;border-color:var(--teal)}
+.hdr-tool:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .hdr-tool:disabled{cursor:default;opacity:.38}
 .hdr-tool svg{width:19px;height:19px;display:block}
-.hdr-tool.xls svg{color:#4FBF7A}
-.hdr-tool.pdf svg{color:#F07167}
+.hdr-tool.xls svg{color:#1E7A3E}
+.hdr-tool.pdf svg{color:#B3261E}
 .hdr-pick{
   position:absolute;top:calc(100% + 6px);right:0;z-index:6;min-width:280px;max-width:min(420px,calc(100vw - 32px));
   background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:4px;
@@ -210,35 +205,25 @@ html,body{height:100%}
 .hdr-pick button:hover{background:var(--teal-wash)}
 .hdr-tools-wrap{position:relative}
 
-/* The single row is held to the space under the banner (minmax(0,1fr)),
-   so a menu taller than the screen scrolls inside the sidebar — with its
-   scrollbar at the sidebar's right edge — instead of stretching the whole
-   page and scrolling the banner out of view. */
-#appBody{flex:1;min-height:0;display:grid;grid-template-columns:var(--rail) 1fr;grid-template-rows:minmax(0,1fr)}
-
-#rail{
-  background:var(--teal-deep);color:#D5E0EE;
-  display:flex;flex-direction:column;
-  height:100%;min-height:0;overflow:hidden;
-}
-.rail-head{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.14)}
-.rail-head .mark{font-family:var(--serif);font-size:21px;line-height:1.25;color:#fff;font-weight:700;letter-spacing:.01em}
-#nav{
-  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px 0;
-  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) rgba(255,255,255,.07);
-}
-.nav-group{padding:14px 20px 5px;font-size:12.1px;color:#E8B93B;letter-spacing:.06em}
-.nav-item{
-  display:flex;align-items:center;gap:9px;width:100%;text-align:left;
-  padding:8px 20px;background:none;border:0;color:#D5E0EE;cursor:pointer;
-  border-left:3px solid transparent;font-size:14.8px;
-}
-.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
-.nav-item.on{background:rgba(255,255,255,.12);color:#fff;border-left-color:#E8B93B;font-weight:600}
-.nav-item .ct{margin-left:auto;font-size:12.1px;color:#8FA6C0;font-variant-numeric:tabular-nums}
-.rail-foot{padding:11px 20px;border-top:1px solid rgba(255,255,255,.14);font-size:13.2px;color:#8FA6C0}
-.rail-foot button{background:none;border:0;color:#B9CADC;cursor:pointer;padding:0;font-size:13.2px;text-decoration:underline}
-.rail-foot .who{margin-top:6px}
+/* The menu: main tabs on the dark row, the pages of the chosen tab on the
+   teal row under it. Both stay at the top while the page scrolls; the
+   banner above scrolls away. */
+#menuBar{position:sticky;top:0;z-index:50;flex:none}
+.mb-main{position:relative;display:flex;align-items:stretch;min-height:50px;padding:0 30px 0 28px;background:var(--teal-deep)}
+.mb-sub{display:flex;align-items:stretch;min-height:44px;padding:0 30px 0 28px;background:var(--teal)}
+#umSlot{flex:none;margin-left:auto;display:flex}
+#navMain,#nav{flex:0 1 auto;min-width:0;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#navMain::-webkit-scrollbar,#nav::-webkit-scrollbar{display:none}
+#nav{flex:1 1 auto}
+.nav-tab,.nav-item{flex:none;display:flex;align-items:center;gap:8px;background:none;border:0;border-top:3px solid transparent;color:#E3EEF0;cursor:pointer;white-space:nowrap}
+.nav-tab{padding:0 22px 3px;font-size:15.8px;letter-spacing:.01em}
+.nav-item{padding:0 16px 3px;border-top-width:3px;font-size:14.6px}
+.nav-tab:hover,.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-tab.on{background:var(--teal);border-top-color:#E8B93B;color:#fff;font-weight:700}
+.nav-item.on{background:var(--band);border-top-color:#E8B93B;color:var(--ink);font-weight:700}
+.nav-tab:focus-visible,.nav-item:focus-visible{outline:2px solid #E8B93B;outline-offset:-3px}
+.nav-item .ct{background:#E8B93B;color:var(--ink);font-size:12px;font-weight:700;line-height:1.5;padding:0 7px;border-radius:10px;font-variant-numeric:tabular-nums}
+.nav-item .ct:empty{display:none}
 .syncstate{display:flex;align-items:center;gap:7px;font-size:13.2px;color:#A9BDD3}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;background:#7C93AE}
 .dot.ok{background:#4CAF6A} .dot.syncing{background:#E8B93B;animation:pulse 1.1s ease-in-out infinite}
@@ -247,18 +232,19 @@ html,body{height:100%}
 button.linkish{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;font-size:13.8px;text-decoration:underline;margin-top:6px}
 .gate-note{display:block}
 
-#main{min-width:0;padding:0 0 60px;height:100%;overflow-y:auto}
-/* the teal title bar: one line — page title on the left, the account
-   menu at the far right. Each page's longer description is kept as the
+#main{min-width:0;padding:0 0 60px}
+/* the pale bar under the menu: page title on the left, Save, Print and the
+   downloads on the right. Each page's longer description is kept as the
    title's tooltip. */
 .topbar{
-  background:var(--teal-deep);border-bottom:3px solid #E8B93B;
-  padding:10px 30px;min-height:66px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;
-  position:sticky;top:0;z-index:40;
+  background:var(--band);border-bottom:1px solid #BCD3D3;
+  padding:10px 30px 10px 28px;min-height:58px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  position:sticky;top:94px;z-index:40;
 }
-.topbar h2{font-family:var(--serif);font-size:26.4px;line-height:1.2;margin:0;font-weight:700;letter-spacing:0;color:#fff}
+.topbar h2{font-family:var(--serif);font-size:17.6px;line-height:1.25;margin:0;font-weight:700;letter-spacing:0;color:var(--ink)}
+.topbar h2{flex:0 1 auto;min-width:0}
 .topbar .spacer{flex:1}
-.wrap{padding:24px 30px;max-width:1500px}
+.wrap{padding:24px 30px 24px 28px}
 
 /* ---------- panels ---------- */
 .panel{background:var(--surface);border:1px solid var(--rule);margin-bottom:20px;min-width:0}
@@ -530,46 +516,34 @@ details.comp .inner{padding:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 @media(max-width:860px){
-  #app.on{height:auto}
-  #appBody{display:block}
-  #main{overflow-x:hidden;overflow-y:visible;height:auto}
+  #main{overflow-x:clip}
   #topBanner{padding:8px 14px;gap:10px}
   #topBanner img{width:36px;height:36px}
   .tb-dept,.tb-kicker{display:none}
-  .tb-school{font-size:16.5px}
+  .tb-school{font-size:15.4px;line-height:1.2;white-space:normal}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stat:nth-child(2n){border-right:0}
-  .topbar{position:relative}
-  .topbar h2{font-size:22px}
-  .tb-right{display:none}
-  /* on a phone the account menu shrinks to just its button, pinned to the
-     top right of the title bar; Refresh moves inside the menu */
-  .topbar.topbar{padding-right:64px;min-height:58px}
-  .usermenu{position:absolute;top:9px;right:12px;margin:0;padding-left:0;border-left:0}
-  .um-hi{display:none}
-  .um-panel{top:calc(100% + 8px);right:0;border-top:1px solid var(--rule);border-radius:4px}
-  .um-stack{display:contents}
-  .hdr-tools-wrap{flex-basis:100%;display:flex;justify-content:flex-end}
-  .hdr-tools{padding-left:0}
-  .um-mobile{display:block}
+  /* on a phone both menu rows slide sideways; the greeting shrinks to the
+     menu button, and the time of the last update is inside that menu */
+  .mb-main,.mb-sub{padding-left:0;padding-right:0}
+  #navMain{flex:1 1 auto}
+  .nav-tab{padding-left:14px;padding-right:14px;font-size:14.8px}
+  .nav-item{padding-left:14px;padding-right:14px}
+  .usermenu{padding:0 8px;box-shadow:-10px 0 12px -4px rgba(0,0,0,.35)}
+  .um-hi,.tb-status{display:none}
+  .um-panel{right:8px}
+  .topbar{flex-wrap:nowrap;position:static;min-height:52px;padding-top:8px;padding-bottom:8px}
   .controls{padding:12px}
   .ctl,.ctl select,.ctl input{min-width:0;width:100%}
   .ctl{flex:1 1 140px}
   .msf{min-width:0;flex:1 1 140px}
-  #rail{position:static;height:auto;overflow:visible}
-  #nav{display:flex;overflow-x:auto;padding:0}
-  .nav-group{display:none}
-  .nav-item{border-left:0;border-bottom:3px solid transparent;white-space:nowrap;padding:11px 14px}
-  .nav-item.on{border-left:0;border-bottom-color:#E8B93B}
   .wrap,.topbar{padding-left:16px;padding-right:16px}
 }
 @media print{
-  #rail,.topbar .spacer,.controls,.btn,.usermenu,.hdr-tools-wrap,.tb-status{display:none!important}
+  #menuBar,.topbar .spacer,.controls,.btn,.usermenu,.hdr-tools-wrap,.tb-status{display:none!important}
   body{background:#fff}
   .panel{break-inside:avoid;border-color:#999}
-  #app.on{height:auto}
-  #appBody{display:block}
-  #main{height:auto;overflow-y:visible}
+  .topbar{position:static;background:none;border:0;padding:8px 28px;min-height:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -799,26 +773,22 @@ table.grid tbody tr.needs-grade{background:var(--amber-wash)}
       <div class="tb-school">Castor Alviar National High School</div>
     </div>
     <div class="tb-spacer"></div>
-    <div class="tb-right">
-      <div class="tb-kicker">Assessment Test Results</div>
+    <div class="tb-kicker">Assessment Test Results</div>
+  </div>
+  <div id="menuBar">
+    <div class="mb-main">
+      <nav id="navMain" aria-label="Main menu"></nav>
+      <div id="umSlot"></div>
+    </div>
+    <div class="mb-sub">
+      <nav id="nav" aria-label="Pages in this menu"></nav>
       <div class="tb-status">
         <span class="tb-updated" data-updated-text aria-live="polite"></span>
-        <button type="button" class="tb-refresh" data-um-refresh>Refresh</button>
+        <button type="button" class="tb-refresh" data-um-refresh title="Refresh" aria-label="Refresh"></button>
       </div>
     </div>
   </div>
-  <div id="appBody">
-    <aside id="rail">
-      <div class="rail-head">
-        <div class="mark">Assessment Test Results</div>
-      </div>
-      <nav id="nav"></nav>
-      <div class="rail-foot">
-        <div id="syncState" class="syncstate"><span class="dot idle"></span>Local file</div>
-      </div>
-    </aside>
-    <div id="main"></div>
-  </div>
+  <div id="main"></div>
 </div>
 
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -2681,13 +2651,17 @@ function scheduleSync(ms) {
 function setStatus(s, msg) {
   SYNC.status = s; SYNC.message = msg || '';
   if (typeof paintUpdated === 'function') paintUpdated(s !== 'syncing');
+  if (typeof paintSync === 'function') paintSync();
+}
+function paintSync() {
   const el = document.getElementById('syncState');
   if (!el) return;
+  const s = SYNC.mode === 'cloud' ? SYNC.status || 'idle' : 'local', msg = SYNC.message || '';
   const label = {
-    idle: 'Not connected', syncing: 'Syncing…', ok: 'Synced', error: 'Sync problem', offline: 'Offline'
+    local: 'Saved on this computer only',
+    idle: 'Not connected', syncing: 'Updating from the school server…', ok: 'Live from the school server', error: 'Sync problem', offline: 'Offline'
   }[s] || s;
-  const when = SYNC.lastSync ? ' · ' + timeAgo(SYNC.lastSync) : '';
-  el.innerHTML = '<span class="dot ' + s + '"></span>' + esc(label) + (s === 'ok' ? esc(when) : '');
+  el.innerHTML = '<span class="dot ' + s + '"></span>' + esc(label);
   el.title = msg || '';
 }
 function timeAgo(t) {
@@ -3786,12 +3760,10 @@ const NAV = [
   { id: 'leastLearned', label: 'Least Learned Competencies' },
   { id: 'competency', label: 'Mastered Competencies', show: () => !isCodeTeacher() },
   { id: 'remediation', label: 'Remediation List' },
-  { g: 'Reports to Print' },
+  { g: 'Reports' },
   { id: 'reports', label: 'Teacher Reports', show: () => !isCodeTeacher() },
   { id: 'reports', label: 'My Reports', show: () => isCodeTeacher() },
-  { g: 'Learner Reports' },
   { id: 'studentScores', label: 'Scores by Student', show: () => !isCodeTeacher() },
-  { g: 'Action' },
   { id: 'export', label: 'Export test results', show: () => can('export') },
   { g: 'Setup' },
   { id: 'learners', label: 'Learners and LSEN', show: () => !isCodeTeacher() && (can('settings') || can('upload')) },
@@ -3802,28 +3774,59 @@ const NAV = [
      stay in place underneath in case that changes later. */
 ];
 
+/* The tabs this account may open, each with its own pages. */
+function navGroups() {
+  const out = [];
+  let g = null;
+  NAV.forEach(n => {
+    if (n.g) { g = { name: n.g, ok: !n.show || n.show(), items: [] }; out.push(g); }
+    else if (!n.show || n.show()) g.items.push(n);
+  });
+  return out.filter(x => x.ok && x.items.length);
+}
+let NAV_TAB = '';
 function buildNav() {
-  const nav = document.getElementById('nav');
-  nav.innerHTML = '';
-  /* a group heading shows only when something under it does */
-  const shown = NAV.map(n => !n.show || n.show());
-  NAV.forEach((n, i) => {
-    if (n.g) {
-      if (!shown[i]) return;
-      let any = false;
-      for (let j = i + 1; j < NAV.length && !NAV[j].g; j++) if (shown[j]) { any = true; break; }
-      if (!any) return;
-    }
-    if (n.g) { const d = document.createElement('div'); d.className = 'nav-group'; d.textContent = n.g; d.dataset.group = n.g; nav.appendChild(d); return; }
-    if (n.show && !n.show()) return;
+  const main = document.getElementById('navMain'), nav = document.getElementById('nav');
+  const held = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset : {};
+  const heldTab = held.group, heldView = held.view;
+  const groups = navGroups();
+  const cur = groups.find(g => g.items.some(n => n.id === VIEW)) || groups.find(g => g.name === NAV_TAB) || groups[0];
+  NAV_TAB = cur ? cur.name : '';
+  const open = n => { if (n.pre) n.pre(); go(n.id); };
+  main.innerHTML = ''; nav.innerHTML = '';
+  groups.forEach(g => {
     const b = document.createElement('button');
-    b.className = 'nav-item' + (VIEW === n.id ? ' on' : '');
+    b.type = 'button'; b.className = 'nav-tab' + (g === cur ? ' on' : '');
+    b.dataset.group = g.name; b.textContent = g.name;
+    if (g === cur) b.setAttribute('aria-current', 'true');
+    b.onclick = () => open(g.items[0]);
+    main.appendChild(b);
+  });
+  (cur ? cur.items : []).forEach(n => {
+    const b = document.createElement('button'), on = VIEW === n.id;
+    b.type = 'button'; b.className = 'nav-item' + (on ? ' on' : '');
     b.dataset.view = n.id;
+    if (on) b.setAttribute('aria-current', 'page');
     b.innerHTML = '<span>' + esc(n.label) + '</span>' + (n.count ? '<span class="ct" data-ct="' + n.id + '"></span>' : '');
-    b.onclick = () => { if (n.pre) n.pre(); go(n.id); };
+    b.onclick = () => open(n);
     nav.appendChild(b);
   });
   refreshNavCounts();
+  /* on a narrow screen, bring the chosen tab into sight */
+  [main, nav].forEach(row => {
+    const on = row.querySelector('.on');
+    if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - 30;
+    [...row.children].forEach(b => {
+      if ((heldTab && b.dataset.group === heldTab) || (heldView && b.dataset.view === heldView)) b.focus({ preventScroll: true });
+    });
+  });
+  const slot = document.getElementById('umSlot');
+  const heldMenu = slot.contains(document.activeElement);
+  slot.innerHTML = userMenuHTML();
+  if (heldMenu) slot.querySelector('[data-um-toggle]').focus({ preventScroll: true });
+  const rf = document.querySelector('.mb-sub [data-um-refresh]');
+  if (rf && !rf.firstChild) rf.innerHTML = ICON_REFRESH;
+  paintSync(); paintUpdated();
 }
 function refreshNavCounts() {
   NAV.filter(n => n.count).forEach(n => {
@@ -3833,7 +3836,6 @@ function refreshNavCounts() {
 }
 function go(v) {
   VIEW = v;
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   window.scrollTo(0, 0);
   const mainEl = document.getElementById('main');
   if (mainEl) mainEl.scrollTop = 0;
@@ -3938,7 +3940,7 @@ function renderInner(main) {
   if (VIEW === 'users' && !can('users')) VIEW = 'dashboard';
   if (VIEW === 'teachers' && !can('users')) VIEW = 'dashboard';
   if (isCodeTeacher() && !TEACHER_VIEWS.includes(VIEW)) VIEW = 'upload';
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b.dataset.view === VIEW));
+  buildNav();
   main.innerHTML = (fns[VIEW] || viewDashboard)();
 }
 
@@ -3947,7 +3949,7 @@ function head(title, lede, right) {
      already say what the page is narrowed to. */
   return '<div class="topbar"><h2' + (lede ? ' title="' + esc(lede) + '"' : '') + '>' + esc(title) + '</h2>' +
     (right || '') + '<div class="spacer"></div>' +
-    '<div class="um-stack">' + userMenuHTML() + headerToolsHTML() + '</div></div>';
+    headerToolsHTML() + '</div>';
 }
 
 /* ---------- Save, Print, Excel, PDF (under the greeting) ----------
@@ -4094,7 +4096,8 @@ function userMenuHTML() {
       '<div class="um-id"><div class="um-name">' + esc(name) + '</div>' +
         (line ? '<div class="um-mail">' + esc(line) + '</div>' : '') +
         '<div class="um-role">' + esc(roleBlurb()) + '</div></div>' +
-      '<div class="um-group um-mobile"><button type="button" class="um-item" data-um-refresh' + (refreshBusy() ? ' disabled' : '') + '>' +
+      '<div class="um-group um-sync"><div id="syncState" class="syncstate"></div>School ID 301527</div>' +
+      '<div class="um-group"><button type="button" class="um-item" data-um-refresh' + (refreshBusy() ? ' disabled' : '') + '>' +
         ICON_REFRESH + '<span>Refresh<span class="um-sub' + (info.bad ? ' bad' : '') + '" data-updated-text>' +
         esc(info.text) + '</span></span></button></div>' +
       '<div class="um-group"><button type="button" class="um-item" data-um-logout>' + ICON_LOGOUT + '<span>Log out</span></button></div>' +
