@@ -244,6 +244,30 @@ button.linkish{background:none;border:0;color:var(--blue);cursor:pointer;padding
 .topbar h2{font-family:var(--serif);font-size:17.6px;line-height:1.25;margin:0;font-weight:700;letter-spacing:0;color:var(--ink)}
 .topbar h2{flex:0 1 auto;min-width:0}
 .topbar .spacer{flex:1}
+/* filter boxes, on the teal row and on the pale line */
+.filts{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-width:0}
+.filt{position:relative;display:flex;align-items:center;gap:7px;min-width:0}
+.filt-l{font-weight:700;font-size:13.8px;white-space:nowrap}
+.filt-b{display:flex;align-items:center;gap:5px;height:36px;padding:0 10px 0 11px;background:#fff;border:1px solid #BCD3D3;border-radius:3px;color:var(--ink);font-size:14.2px;cursor:pointer;text-align:left;min-width:0}
+.filt-b > span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filt-b .caret{width:15px;height:15px;flex:none;color:var(--ink-soft)}
+.filt-b:hover:not(:disabled){border-color:var(--teal)}
+.filt-b:focus-visible{outline:2px solid #E8B93B;outline-offset:1px}
+.filt-b:disabled{background:#F1F6F6;color:#5F7183;cursor:not-allowed}
+.f-sy{width:110px;padding:0 2px 0 7px}.f-term{width:98px}.f-exam{width:120px}.f-areas{width:136px}.f-grades{width:130px}.f-sections{width:134px}
+.topbar.has-filts{flex-wrap:nowrap}
+.topbar.has-filts > .filts{flex:1 1 0}
+.topbar.has-filts > .spacer{display:none}
+.topbar.has-filts > .hdr-tools-wrap{flex:none;align-self:flex-start}
+#nav.filts{overflow:visible;padding:5px 0;gap:6px 20px}
+#nav .filt-l{color:#fff}
+#nav .filt-b{height:34px}
+.filt .msf-panel{top:calc(100% + 4px);left:auto;right:0;width:max-content;min-width:100%;max-width:min(320px,calc(100vw - 32px));color:var(--ink);z-index:45}
+.msf-opt.off{opacity:.5;cursor:not-allowed}
+.msf-all{border-bottom:1px solid var(--rule);font-weight:700;padding:9px 12px}
+.filt .msf-opts{max-height:300px}
+.filtpanel{padding:14px 18px}
+.fh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .wrap{padding:24px 30px 24px 28px}
 
 /* ---------- panels ---------- */
@@ -532,7 +556,16 @@ details.comp .inner{padding:14px}
   .usermenu{padding:0 8px;box-shadow:-10px 0 12px -4px rgba(0,0,0,.35)}
   .um-hi,.tb-status{display:none}
   .um-panel{right:8px}
-  .topbar{flex-wrap:nowrap;position:static;min-height:52px;padding-top:8px;padding-bottom:8px}
+  .topbar.has-filts{flex-wrap:wrap;justify-content:flex-end}
+  .mb-sub:has(.filts){padding:0 16px}
+  #nav.filts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px 0 10px}
+  .topbar .filts,.filtpanel .filts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 100%}
+  .topbar.has-filts > .filts{flex:1 1 100%}
+  .filt{flex-direction:column;align-items:stretch;gap:3px}
+  .filt-l{font-size:12.6px}
+  .filt .filt-b{width:100%;padding:0 6px 0 8px;font-size:13.6px;gap:3px}
+  .filt:nth-child(3n+1) .msf-panel{right:auto;left:0}
+  .topbar{flex-wrap:nowrap;position:relative;top:auto;z-index:20;min-height:52px;padding-top:8px;padding-bottom:8px}
   .controls{padding:12px}
   .ctl,.ctl select,.ctl input{min-width:0;width:100%}
   .ctl{flex:1 1 140px}
@@ -544,6 +577,9 @@ details.comp .inner{padding:14px}
   body{background:#fff}
   .panel{break-inside:avoid;border-color:#999}
   .topbar{position:static;background:none;border:0;padding:8px 28px;min-height:0}
+  .filts,.filtpanel{display:none!important}
+  .topbar h2.fh{position:static;width:auto;height:auto;clip:auto;overflow:visible;white-space:normal}
+  .fh-sub{display:block;font-size:13.6px;font-weight:400;margin-top:3px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -3750,7 +3786,8 @@ function toneFor(pct, cfg) {
 const NAV = [
   { g: 'Overview' },
   { id: 'dashboard', label: 'Dashboard', show: () => !isCodeTeacher() },
-  { id: 'upload', label: 'Upload results', show: () => can('upload') },
+  { g: 'Upload Results' },
+  { id: 'upload', label: 'Upload Results', show: () => can('upload') },
   { g: 'Saved Files', show: () => can('upload') },
   { id: 'savedZip', label: 'ZipGrade results', count: () => DB.exams.length, show: () => can('upload') },
   { id: 'savedTos', label: 'Tables of specifications', count: () => DB.toses.length, show: () => can('upload') },
@@ -3802,7 +3839,13 @@ function buildNav() {
     b.onclick = () => open(g.items[0]);
     main.appendChild(b);
   });
-  (cur ? cur.items : []).forEach(n => {
+  /* Overview has one page, so its row holds the first three filters; any
+     other tab with a single page of the same name needs no second button */
+  const inRow = VIEW === 'dashboard';
+  nav.classList.toggle('filts', inRow);
+  nav.setAttribute('aria-label', inRow ? 'School year, term and exam' : 'Pages in this menu');
+  if (inRow) nav.innerHTML = filterBoxes(['sy', 'term', 'exam']);
+  (cur && !inRow ? cur.items.filter(n => cur.items.length > 1 || n.label !== cur.name) : []).forEach(n => {
     const b = document.createElement('button'), on = VIEW === n.id;
     b.type = 'button'; b.className = 'nav-item' + (on ? ' on' : '');
     b.dataset.view = n.id;
@@ -3836,6 +3879,7 @@ function refreshNavCounts() {
 }
 function go(v) {
   VIEW = v;
+  openMsf = null;
   window.scrollTo(0, 0);
   const mainEl = document.getElementById('main');
   if (mainEl) mainEl.scrollTop = 0;
@@ -3947,6 +3991,11 @@ function renderInner(main) {
 function head(title, lede, right) {
   /* No separate "Showing …" readout: the filter boxes under the title
      already say what the page is narrowed to. */
+  if (FILTER_VIEWS.includes(VIEW) && !/went wrong/.test(title)) {
+    return '<div class="topbar has-filts"><h2 class="fh">' + esc(title) + '<span class="fh-sub">' + esc(filterSummary()) + '</span></h2>' +
+      '<div class="filts">' + filterBoxes(VIEW === 'dashboard' ? ['areas', 'grades', 'sections'] : FILTER_KEYS) + '</div>' +
+      (right || '') + '<div class="spacer"></div>' + headerToolsHTML() + '</div>';
+  }
   return '<div class="topbar"><h2' + (lede ? ' title="' + esc(lede) + '"' : '') + '>' + esc(title) + '</h2>' +
     (right || '') + '<div class="spacer"></div>' +
     headerToolsHTML() + '</div>';
@@ -3980,7 +4029,7 @@ function downloadLabel(b) {
   const h = panel && panel.querySelector('h3');
   let t = h ? (h.childNodes[0] && h.childNodes[0].nodeType === 3 ? h.childNodes[0].textContent : h.textContent) : '';
   t = norm(t);
-  if (!t) { const hd = document.querySelector('#main .topbar h2'); t = hd ? hd.textContent : ''; }
+  if (!t) { const hd = document.querySelector('#main .topbar h2'); t = hd ? (hd.firstChild ? hd.firstChild.textContent : '') : ''; }
   const own = norm(b.textContent).replace(/^Download( as)?\s*/i, '');
   return t ? t + ' \u2014 ' + own : own;
 }
@@ -4945,7 +4994,7 @@ function uploadSteps() {
   return h + '</div>';
 }
 function viewUpload() {
-  let h = head('Upload results', isCodeTeacher()
+  let h = head('Upload Results', isCodeTeacher()
     ? 'Choose the school year, term, assessment, learning area and grade level(s), then upload your ZipGrade results and table of specifications.'
     : 'Choose the school year, term, assessment, learning area and grade level(s), then upload each teacher’s ZipGrade results and table of specifications.');
   h += '<div class="wrap">';
@@ -5226,8 +5275,8 @@ function viewStudentScores() {
   if (!filterReady()) return h + filterPrompt() + '</div>';
   if (!EXAMS().length) return h + noCycleData() + '</div>';
   if (!FILTER.sections.length) {
-    h += '<div class="panel"><div class="panel-body"><div class="empty-state"><div class="big">Tick a section above</div>' +
-      '<p>This report lists every learner by name, so tick a grade level in step 5 and at least one section in step 6 to keep the table to a class-sized list.</p>' +
+    h += '<div class="panel"><div class="panel-body"><div class="empty-state"><div class="big">Choose a section above</div>' +
+      '<p>This report lists every learner by name, so choose a Grade Level and at least one Section above to keep the table to a class-sized list.</p>' +
       '</div></div></div>';
     return h + '</div>';
   }
@@ -5329,67 +5378,12 @@ let openMsf = null;
 /* One tick-multiple dropdown: a button showing a short summary of what is
    ticked, opening a checkbox list. Ticking narrows every figure on the
    page — see FILTER/inContext/studentsOf. */
-function msfDropdown(key, label, options, selected, optLabel) {
-  optLabel = optLabel || (o => String(o));
-  const selSet = new Set((selected || []).map(String));
-  const summary = !selected.length ? 'All' :
-    selected.length === 1 ? optLabel(selected[0]) : selected.length + ' selected';
-  const open = openMsf === key;
-  return '<div class="msf">' +
-    '<button type="button" class="msf-btn" data-msf-toggle="' + key + '">' +
-      '<span class="msf-label">' + esc(label) + '</span>' +
-      '<span class="msf-val">' + esc(summary) + '</span></button>' +
-    '<div class="msf-panel" id="msfPanel-' + key + '"' + (open ? '' : ' hidden') + '>' +
-      (options.length ? '<div class="msf-opts">' +
-        options.map(o => '<label class="msf-opt"><input type="checkbox" data-msf="' + key + '" data-val="' +
-          esc(String(o)) + '"' + (selSet.has(String(o)) ? ' checked' : '') + '> ' + esc(optLabel(o)) + '</label>').join('') +
-        '</div>' : '<div class="msf-opts"><div class="msf-empty">Nothing on file yet</div></div>') +
-      '<div class="msf-actions"><button type="button" data-msf-all="' + key + '">Show all</button></div>' +
-    '</div></div>';
-}
-
-/* The report filter, one step at a time: 1 school year (a dropdown),
-   then 2 term, 3 assessment and 4 learning area (tick boxes). Each step
-   opens once the one before it is done, and no results show until all
-   four are. Options with nothing uploaded are greyed out. Grade level and
-   section can then narrow things further, optionally. */
+/* A numbered step heading, used by the upload and report steps. */
 function filterStepHead(n, label, lblId, forId, note) {
   return '<div class="fstep-head"><span class="n" aria-hidden="true">' + n + '</span>' +
     (forId ? '<label for="' + forId + '">' : '<span class="t" id="' + lblId + '">') +
     '<span class="sr">Step ' + n + ': </span>' + esc(label) +
     (note ? '<span class="opt-note">' + esc(note) + '</span>' : '') + (forId ? '</label>' : '</span>') + '</div>';
-}
-/* Each step is a table row: the step, then its "Tick all", then the
-   choices in a fixed set of columns shared by every row — so Term 1,
-   Summative Test 1, Fil, Grade 7 and the first section line up under
-   each other, and so on across. */
-function filterTicks(key, n, label, options, enabled, note, emptyText) {
-  const sel = new Set(FILTER[key].map(String));
-  const lblId = 'fs-' + key;
-  const avail = options.filter(o => o.avail);
-  const allOn = avail.length > 0 && avail.every(o => sel.has(String(o.v)));
-  let h = '<div class="fstep' + (enabled && sel.size ? ' done' : '') + (enabled ? '' : ' locked') + '">' +
-    filterStepHead(n, label, lblId, '', note) +
-    /* "Tick all" is the first column of the row, shown as a box like the
-       others: ticked when every available choice is ticked; unticking it
-       clears the row */
-    '<div class="fstep-all">' + (key === 'term' || key === 'exam' ? '' :
-      '<label class="tick tickall' + (allOn ? ' on' : '') + (enabled && avail.length ? '' : ' off') + '">' +
-      '<input type="checkbox" data-tick-all="' + key + '"' + (allOn ? ' checked' : '') + (enabled && avail.length ? '' : ' disabled') + '>' +
-      '<span>Tick all</span></label>') + '</div>' +
-    '<div class="ticks" role="group" aria-labelledby="' + lblId + '">';
-  options.forEach(o => {
-    const on = sel.has(String(o.v));
-    const off = !enabled || (!o.avail && !on);
-    h += '<label class="tick' + (on ? ' on' : '') + (off ? ' off' : '') + '"' +
-      (enabled && !o.avail ? ' title="' + esc((o.full ? o.full + ' \u2014 ' : '') + 'nothing uploaded for this yet') + '"'
-        : o.full ? ' title="' + esc(o.full) + '"' : '') + '>' +
-      '<input type="checkbox" data-msf="' + key + '" data-val="' + esc(String(o.v)) + '"' +
-      (on ? ' checked' : '') + (off ? ' disabled' : '') + '><span>' + esc(o.t) + '</span></label>';
-  });
-  if (!options.length && emptyText) h += '<span class="hint ticks-note">' + esc(emptyText) + '</span>';
-  if (enabled && options.length && !avail.length && !sel.size) h += '<span class="hint ticks-note">Nothing uploaded for these choices yet.</span>';
-  return h + '</div></div>';
 }
 function filterTickOptions(key) {
   const sy = FILTER.sy[0] || '';
@@ -5403,32 +5397,67 @@ function filterTickOptions(key) {
   const names = LEARNING_AREAS.concat([...withData].filter(a => !LEARNING_AREAS.includes(a)));
   return names.map(a => ({ v: a, t: areaLabel(a), avail: withData.has(a) }));
 }
-function contextBar() {
+/* The report filter: a row of labelled boxes. School year, term, exam and
+   learning area are needed before any result shows, and each opens once
+   the one before it is chosen. Grade level and section narrow things
+   further. On the dashboard the first three sit on the teal menu row and
+   the rest on the pale line; on the other result pages, whose teal row
+   lists the pages, all six sit on the pale line. */
+const FILTER_KEYS = ['sy', 'term', 'exam', 'areas', 'grades', 'sections'];
+const FILTER_VIEWS = ['dashboard', 'assessmentArea', 'items', 'leastLearned', 'competency', 'remediation', 'studentScores', 'export'];
+const FILTER_TEXT = {
+  sy: ['School Year', 'Choose'], term: ['Term', 'Choose', 'terms'], exam: ['Exam', 'Choose', 'exams'],
+  areas: ['Learning Area', 'Choose', 'areas'], grades: ['Grade Level', 'All grades', 'grades'],
+  sections: ['Section', 'All sections', 'sections']
+};
+function filterBoxes(keys) {
   const sy = FILTER.sy.length === 1 ? FILTER.sy[0] : '';
-  const s2 = !!sy, s3 = s2 && FILTER.term.length > 0, s4 = s3 && FILTER.exam.length > 0;
-  const ready = filterReady();
-  let h = '<div class="panel ctxbar"><div class="fsteps">';
-
-  h += '<div class="fstep' + (sy ? ' done' : '') + '">' + filterStepHead(1, 'School year', '', 'fSy') +
-    '<div class="fstep-all"></div><div class="ticks"><select id="fSy" data-filter-sy><option value="">Choose the school year</option>' +
-    SCHOOL_YEARS.map(y => {
-      const any = DB.exams.some(e => e.sy === y);
-      return '<option value="' + esc(y) + '"' + (y === sy ? ' selected' : '') + (!any && y !== sy ? ' disabled' : '') + '>' +
-        esc(y) + (any ? '' : ' \u2014 nothing uploaded') + '</option>';
-    }).join('') + '</select></div></div>';
-
-  h += filterTicks('term', 2, 'Term', filterTickOptions('term'), s2);
-  h += filterTicks('exam', 3, 'Assessment', filterTickOptions('exam'), s3);
-  h += filterTicks('areas', 4, 'Learning area', s4 ? filterTickOptions('areas') : LEARNING_AREAS.map(a => ({ v: a, t: areaLabel(a), avail: false })), s4);
-
-  /* 5 grade level and 6 section narrow the results further; leaving them
-     unticked includes every grade level / section. Sections open once a
-     grade level is ticked, so the list is that grade's own sections. */
-  const s6 = ready && FILTER.grades.length > 0;
-  h += filterTicks('grades', 5, 'Grade level', filterTickOptions('grades'), ready);
-  h += filterTicks('sections', 6, 'Section', s6 ? filterTickOptions('sections') : [], s6,
-    '', ready ? 'Tick a grade level in step 5 to choose its sections.' : '');
-  return h + '</div></div>';
+  const s2 = !!sy, s3 = s2 && FILTER.term.length > 0, s4 = s3 && FILTER.exam.length > 0, ready = filterReady();
+  const open = { term: s2, exam: s3, areas: s4, grades: ready, sections: ready && FILTER.grades.length > 0 };
+  const first = { term: 'Choose the school year first', exam: 'Choose the term first', areas: 'Choose the exam first',
+    grades: 'Choose the learning area first', sections: 'Choose the grade level first' };
+  return keys.map(key => {
+    const tx = FILTER_TEXT[key];
+    if (key === 'sy') {
+      return '<div class="filt"><label class="filt-l" for="fSy">' + tx[0] + '</label><select id="fSy" class="filt-b f-sy" data-filter-sy>' +
+        '<option value="">Choose</option>' + SCHOOL_YEARS.map(y => {
+          const any = DB.exams.some(e => e.sy === y);
+          return '<option value="' + esc(y) + '"' + (y === sy ? ' selected' : '') + (!any && y !== sy ? ' disabled' : '') + '>' + esc(y) + '</option>';
+        }).join('') + '</select></div>';
+    }
+    const opts = open[key] ? filterTickOptions(key) : [];
+    const sel = new Set(FILTER[key].map(String)), on = opts.filter(o => sel.has(String(o.v))), avail = opts.filter(o => o.avail);
+    const all = avail.length > 1 && avail.every(o => sel.has(String(o.v)));
+    const val = !on.length ? tx[1] : on.length === 1 ? on[0].t
+      : all && key !== 'term' && key !== 'exam' ? 'All ' + tx[2] : on.length <= 2 ? on.map(o => o.t).join(', ') : on.length + ' ' + tx[2];
+    const shown = openMsf === key && open[key];
+    return '<div class="filt"><span class="filt-l" id="fl-' + key + '">' + tx[0] + '</span>' +
+      '<button type="button" class="filt-b f-' + key + (on.length ? '' : ' none') + '" id="fb-' + key + '" data-msf-toggle="' + key + '" aria-haspopup="true" aria-expanded="' + shown + '"' +
+        ' aria-labelledby="fl-' + key + ' fb-' + key + '"' + (open[key] ? '' : ' disabled title="' + first[key] + '"') + '><span>' + esc(val) + '</span>' + CARET + '</button>' +
+      '<div class="msf-panel" data-msf-panel="' + key + '" role="group" aria-labelledby="fl-' + key + '"' + (shown ? '' : ' hidden') + '>' +
+        (avail.length > 1 && key !== 'term' && key !== 'exam' ? '<label class="msf-opt msf-all"><input type="checkbox" data-tick-all="' + key + '"' + (all ? ' checked' : '') + '><span>Tick all</span></label>' : '') +
+        '<div class="msf-opts">' + opts.map(o => {
+          const t = sel.has(String(o.v)), off = !o.avail && !t;
+          return '<label class="msf-opt' + (off ? ' off' : '') + '"' + (off ? ' title="Nothing uploaded for this yet"' : '') + '><input type="checkbox" data-msf="' + key + '" data-val="' + esc(String(o.v)) + '"' +
+            (t ? ' checked' : '') + (off ? ' disabled' : '') + '><span>' + esc(o.full && key === 'exam' ? o.full : o.t) + '</span></label>';
+        }).join('') + (avail.length ? '' : '<div class="msf-empty">Nothing uploaded for these choices yet</div>') + '</div></div></div>';
+  }).join('');
+}
+/* Shows one list and hides the others, without redrawing the page. */
+function openFilter(key) {
+  openMsf = key;
+  document.querySelectorAll('[data-msf-panel]').forEach(p => { p.hidden = p.dataset.msfPanel !== key; });
+  document.querySelectorAll('[data-msf-toggle]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.msfToggle === key)));
+}
+/* Redraw after a choice, keeping the open list where it was scrolled. */
+function renderKeepingList() {
+  const at = () => openMsf && document.querySelector('[data-msf-panel="' + openMsf + '"] .msf-opts');
+  const a = at(), y = a ? a.scrollTop : 0;
+  render();
+  const b = at(); if (b) b.scrollTop = y;
+}
+function contextBar() {
+  return FILTER_VIEWS.includes(VIEW) ? '' : '<div class="panel filtpanel"><div class="filts">' + filterBoxes(FILTER_KEYS) + '</div></div>';
 }
 /* ---------- subjects split between teachers: show the combined figure
    and keep each teacher's own figures behind an arrow ---------- */
@@ -5487,20 +5516,20 @@ function renderClassPanels(exams, cfg, renderOne, what, extraStats) {
   }).join('');
 }
 
-/* Shown in place of the results until steps 1-4 are done. */
+/* Shown in place of the results until the needed filters are chosen. */
 function filterPrompt() {
   const noArea = FILTER.sy.length === 1 && FILTER.term.length && FILTER.exam.length && !filterAreaOptions().length;
   if (noArea) {
     return '<div class="panel"><div class="empty-state"><div class="big">Nothing uploaded for these choices yet</div>' +
-      '<p>No results are on file for the school year, term and assessment ticked above. Tick another, or upload the results.</p>' +
+      '<p>No results are on file for the school year, term and exam chosen above. Choose another, or upload the results.</p>' +
       (can('upload') ? '<button class="btn" data-go="upload">Upload results</button>' : '') + '</div></div>';
   }
   const next = !FILTER.sy.length ? 'choose the school year'
-    : !FILTER.term.length ? 'tick at least one term'
-    : !FILTER.exam.length ? 'tick at least one assessment'
-    : 'tick at least one learning area';
+    : !FILTER.term.length ? 'choose the term'
+    : !FILTER.exam.length ? 'choose the exam'
+    : 'choose the learning area';
   return '<div class="panel"><div class="empty-state"><div class="big">Choose what to show first</div>' +
-    '<p>Results appear once steps 1 to 4 above are done. Next: ' + next + '.</p></div></div>';
+    '<p>Results appear once the School Year, Term, Exam and Learning Area are chosen above. Next: ' + next + '.</p></div></div>';
 }
 
 /* One-time delegated event wiring for every msf dropdown on every page —
@@ -5514,8 +5543,7 @@ function bindFilterUi() {
     const toggle = ev.target.closest('[data-msf-toggle]');
     if (toggle) {
       const key = toggle.dataset.msfToggle;
-      openMsf = (openMsf === key) ? null : key;
-      render();
+      openFilter(openMsf === key ? null : key);
       return;
     }
     const tickAll = ev.target.closest('[data-tick-all]');
@@ -5524,25 +5552,23 @@ function bindFilterUi() {
       const avail = filterTickOptions(key).filter(o => o.avail).map(o => o.v);
       const allOn = avail.every(v => FILTER[key].map(String).includes(String(v)));
       FILTER[key] = allOn ? [] : avail.slice();
-      saveFilter(); syncCtxFromFilter(); render();
-      const again = document.querySelector('[data-tick-all="' + key + '"]'); if (again) again.focus();
+      saveFilter(); syncCtxFromFilter(); renderKeepingList();
+      const again = document.querySelector('[data-tick-all="' + key + '"]'); if (again) again.focus({ preventScroll: true });
       return;
     }
-    const allBtn = ev.target.closest('[data-msf-all]');
-    if (allBtn) {
-      const key = allBtn.dataset.msfAll;
-      FILTER[key] = [];
-      saveFilter(); syncCtxFromFilter(); render();
-      return;
-    }
-    if (!ev.target.closest('.msf-panel') && openMsf) { openMsf = null; render(); }
+    if (openMsf && !ev.target.closest('.msf-panel')) openFilter(null);
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape' || !openMsf) return;
+    const b = document.querySelector('[data-msf-toggle="' + openMsf + '"]');
+    openFilter(null); if (b) b.focus();
   });
   document.addEventListener('change', ev => {
     const sySel = ev.target.closest('[data-filter-sy]');
     if (sySel) {
       FILTER.sy = sySel.value ? [sySel.value] : [];
       saveFilter(); syncCtxFromFilter(); render();
-      const nx = document.querySelector('input[data-msf="term"]:not(:disabled)'); if (nx) nx.focus();
+      const nx = document.querySelector(FILTER.term.length ? '#fSy' : '[data-msf-toggle="term"]'); if (nx) nx.focus({ preventScroll: true });
       return;
     }
     const cb = ev.target.closest('input[data-msf]');
@@ -5554,10 +5580,10 @@ function bindFilterUi() {
     const idx = arr.indexOf(val);
     if (cb.checked && idx < 0) arr.push(val);
     if (!cb.checked && idx >= 0) arr.splice(idx, 1);
-    saveFilter(); syncCtxFromFilter(); render();
+    saveFilter(); syncCtxFromFilter(); renderKeepingList();
     /* the page is redrawn on every tick — put the focus back where it was */
     const same = [...document.querySelectorAll('input[data-msf="' + key + '"]')].find(x => x.dataset.val === String(cb.dataset.val));
-    if (same && !same.closest('.msf-panel')) same.focus();
+    if (same) same.focus({ preventScroll: true });
   });
 }
 
@@ -6178,7 +6204,7 @@ function viewExport() {
 
   if (multiCycleView()) {
     return h + '<div class="panel"><div class="empty-state"><div class="big">Tick one term and one assessment</div>' +
-      '<p>The division summary covers a single assessment. In steps 2 and 3 above, leave just one term and one assessment ticked.</p>' +
+      '<p>The division summary covers a single assessment. Above, leave just one Term and one Exam ticked.</p>' +
       '</div></div></div>';
   }
   const anySplit = GRADES.some(g => DIVISION_AREAS.some(a => { const r = divisionRow(g, a, cfg); return r && r.teachers > 1; }));
